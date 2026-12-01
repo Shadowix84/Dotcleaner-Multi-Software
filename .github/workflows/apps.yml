@@ -105,11 +105,11 @@ jobs:
           ls -lh "$DMG"
       - name: Screenshots (native macOS look)
         run: dist/Dotcleaner.app/Contents/MacOS/Dotcleaner --screenshots screenshots-macos
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-macos
           path: "*.dmg"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-macos
           path: screenshots-macos
@@ -143,7 +143,7 @@ jobs:
           chmod 755 "Dotcleaner-Linux-${{ matrix.arch }}"
           ls -lh "Dotcleaner-Linux-${{ matrix.arch }}"
           ldd --version | head -n 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-linux-${{ matrix.arch }}
           path: Dotcleaner-Linux-*
@@ -177,11 +177,11 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\dotcleaner.exe -ArgumentList '--screenshots','screenshots-windows' -Wait -PassThru
           if ($p.ExitCode -ne 0) { exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-windows
           path: "*.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-windows
           path: screenshots-windows
