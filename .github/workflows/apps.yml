@@ -196,7 +196,7 @@ jobs:
       actions: write          # to start the website deploy (pushes made here do not trigger it)
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: screenshots-macos
           path: screenshots-macos
