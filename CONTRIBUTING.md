@@ -57,6 +57,7 @@ python3 tests/audit.py                      # deletion audit of the shell engine
 python3 tests/audit.py --engine python      # deletion audit of the app engine (also on Windows)
 pip install PySide6-Essentials && python3 tests/test_app.py   # app: translations + real clean
 sh tests/macos_card.sh                      # macOS only: real exFAT/FAT32 cards, eject, safe mode
+sudo sh tests/real_mounts.sh                # Linux only: console launcher on real mounted cards, 9 firmwares
 ```
 
 Run the app from source: `python3 app/dotcleaner_gui.py` (add `DOTCLEANER_THEME=dark` to try the dark theme).
@@ -70,12 +71,16 @@ mistake, or one junk file left behind, and it fails.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| [`ci.yml`](.github/workflows/ci.yml) | every push | ShellCheck, shell tests with 8 shells and BusyBox, deletion audit, real exFAT/FAT32 cards on macOS |
+| [`ci.yml`](.github/workflows/ci.yml) | every push | ShellCheck, shell tests with 8 shells and BusyBox, deletion audit, real exFAT/FAT32 cards on macOS, console launcher on real mounted cards (ArkOS and Knulli with 2 cards, a card split in 2, ROCKNIX, muOS, MinUI, TrimUI, Recalbox, Steam Deck) |
 | [`apps.yml`](.github/workflows/apps.yml) | every push | App audit and tests on macOS, Windows and Linux, then builds and launches every app — download them from the run's **Artifacts** to try a change |
 | [`full-check.yml`](.github/workflows/full-check.yml) | every Monday | `tests/full_check.py`: every version at once, extreme cards, and deliberate bugs the audit must catch |
 | [`pages.yml`](.github/workflows/pages.yml) | changes to `site/` or `docs/` | Publishes the website |
 | [`release.yml`](.github/workflows/release.yml) | by hand | Publishes a release (see below) |
 | [`tidy-releases.yml`](.github/workflows/tidy-releases.yml) | after each release, or by hand | Titles every release from the CHANGELOG and marks the older ones "old version" |
+| [`verify-release.yml`](.github/workflows/verify-release.yml) | after each release, or by hand | Downloads the published files and checks them like a user: checksums, every app starts and cleans a test card with the right version, the console zip on real mounted cards |
+| [`links.yml`](.github/workflows/links.yml) | every Thursday | Checks every link of the READMEs, the CHANGELOG and the website |
+| [`retry.yml`](.github/workflows/retry.yml) | when a check above fails | Runs the failed jobs once more (GitHub sometimes finds no free Mac) |
+| Dependabot | once a month | One pull request with every GitHub Actions update; CI tests it before you merge |
 
 ## Releasing (maintainer)
 
@@ -83,9 +88,9 @@ mistake, or one junk file left behind, and it fails.
    and add a section at the top of `CHANGELOG.md`: `## [x.y.z] — YYYY-MM-DD — Short title`.
    The short title becomes the release title (`Dotcleaner x.y.z — Short title`).
 2. Push to `main` and wait for CI to be green.
-3. Optional: **Actions → Apps → Run workflow** with *update screenshots* ticked, to refresh the app
-   pictures in the READMEs and on the website.
-4. **Actions → Release → Run workflow.** It runs the tests, creates the `vx.y.z` tag and the release
+3. **Actions → Release → Run workflow.** It runs the tests, creates the `vx.y.z` tag and the release
    with every file (`.dmg`, `.exe`, Linux apps, `Dotcleaner-console.zip`, `Dotcleaner-shell.zip`,
    `dotcleaner.sh`, `SHA256SUMS.txt`). The notes start with a "Which file do I need?" table, then the
-   CHANGELOG section.
+   CHANGELOG section. It also refreshes the app pictures of the READMEs, the website and the
+   social preview (`docs/social-preview.png`), then downloads the release and checks it
+   (`verify-release.yml`).

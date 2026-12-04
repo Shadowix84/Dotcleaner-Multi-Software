@@ -1,0 +1,27 @@
+name: Links
+
+# Checks every link of the READMEs, the CHANGELOG and the site (downloads included),
+# so a broken link is found before a visitor finds it.
+# Runs every Thursday and on demand: Actions -> Links -> Run workflow.
+on:
+  schedule:
+    - cron: "41 5 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Links of the READMEs, CHANGELOG and site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-retries 4 --retry-wait-time 5 --accept 200,206,429
+            --exclude-loopback --exclude '^mailto:'
+            README.md README.fr.md CHANGELOG.md SECURITY.md site/index.html console/README.txt
+          token: ${{ github.token }}

@@ -13,6 +13,8 @@ permissions:
 jobs:
   apps:
     uses: ./.github/workflows/apps.yml
+    with:
+      update_screenshots: true   # README screenshots show the new version
     permissions:          # what apps.yml may ask for (its screenshot job needs actions: write)
       contents: write
       actions: write
@@ -20,6 +22,8 @@ jobs:
   release:
     needs: apps
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -142,3 +146,11 @@ jobs:
     uses: ./.github/workflows/tidy-releases.yml
     permissions:
       contents: write
+
+  verify:                 # download what was published and check it like a user (verify-release.yml)
+    needs: [release, tidy]
+    uses: ./.github/workflows/verify-release.yml
+    with:
+      tag: v${{ needs.release.outputs.version }}
+    permissions:
+      contents: read

@@ -4,6 +4,7 @@ name: Full check
 # (static checks, 8 shells + BusyBox, deletion audits of the 3 engines, cross-engine
 # comparison, extreme cards, interactive menu, desktop app, deliberate bugs).
 # Runs every Monday and on demand: Actions -> Full check -> Run workflow.
+# If GitHub cancels a job (no free machine), retry.yml runs it once more.
 
 on:
   schedule:
@@ -18,6 +19,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
