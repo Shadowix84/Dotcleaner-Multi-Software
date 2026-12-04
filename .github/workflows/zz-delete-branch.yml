@@ -1,0 +1,13 @@
+name: Delete the temporary test branch
+on:
+  push:
+    branches: [deps-check]
+permissions:
+  contents: write
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/deps-check"
+        env:
+          GH_TOKEN: ${{ github.token }}
