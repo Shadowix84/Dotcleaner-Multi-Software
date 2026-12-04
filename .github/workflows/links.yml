@@ -18,10 +18,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Assemble the site like pages.yml (its pictures come from docs/ and assets/)
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          cp docs/app-*.png docs/console-*.svg docs/social-preview.png assets/icon-256.png _site/
       - uses: lycheeverse/lychee-action@v2
         with:
           args: >-
             --no-progress --max-retries 4 --retry-wait-time 5 --accept 200,206,429
             --exclude-loopback --exclude '^mailto:'
-            README.md README.fr.md CHANGELOG.md SECURITY.md site/index.html console/README.txt
+            README.md README.fr.md CHANGELOG.md SECURITY.md _site/index.html console/README.txt
           token: ${{ github.token }}
