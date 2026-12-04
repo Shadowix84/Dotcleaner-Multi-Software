@@ -108,7 +108,7 @@ jobs:
           zip -r Dotcleaner-shell.zip "$dir"
 
       - name: Get the apps built by apps.yml (.dmg, .exe, Linux)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: dotcleaner-*
           merge-multiple: true
