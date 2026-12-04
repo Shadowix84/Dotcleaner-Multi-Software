@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: ShellCheck
-        run: shellcheck -s sh dotcleaner.sh install.sh dotcleaner.command tests/run_tests.sh tests/macos_card.sh tools/make_console.sh tools/tidy_releases.sh console/Dotcleaner.sh
+        run: shellcheck -s sh dotcleaner.sh install.sh dotcleaner.command tests/run_tests.sh tests/macos_card.sh tools/make_console.sh tools/tidy_releases.sh tests/real_mounts.sh console/Dotcleaner.sh
       - name: Shell scripts are pure ASCII (console screens, strict shells)
         run: "! grep -nP '[^\\x00-\\x7F]' dotcleaner.sh install.sh dotcleaner.command console/Dotcleaner.sh"
       - name: Console launchers are up to date (tools/make_console.sh)
@@ -73,6 +73,20 @@ jobs:
           BB=$(command -v busybox)
           PATH="$RUNNER_TEMP/bb:$PATH" python3 tests/audit.py --shell "$BB sh" --cards 300 --seed 9${{ github.run_number }}
           PATH="$RUNNER_TEMP/bb:$PATH" python3 tests/audit.py --engine console --shell "$BB sh" --cards 150 --seed 3${{ github.run_number }}
+
+  real-mounts:
+    name: Consoles on real mounted cards (9 firmwares)
+    # Each SD card or partition is a real mounted file system, at the place the firmware
+    # uses: ArkOS and Knulli with 2 cards, 1 card split in 2, ROCKNIX, muOS, MinUI,
+    # TrimUI, Recalbox, Steam Deck.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y busybox fdisk
+      - name: Launcher run by sh
+        run: sudo sh tests/real_mounts.sh
+      - name: Launcher run by BusyBox sh
+        run: sudo DC_SH="$(command -v busybox) sh" sh tests/real_mounts.sh
 
   shells:
     name: Tests (other shells)

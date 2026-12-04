@@ -1,0 +1,148 @@
+name: Verify release
+
+# Downloads the files of a published release and checks them the way a user gets them:
+# every file is there, the checksums match, each app starts and cleans a test card
+# (Linux x86_64 and arm64, macOS Apple Silicon and Intel, Windows) and shows the right
+# version, the terminal version works, and the console zip cleans real mounted cards
+# on 9 firmwares. Runs after each release, and by hand: Actions -> Verify release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v2.5.0 (empty = latest release)"
+        required: false
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    name: Files, checksums, terminal version, console zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Which release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          tag=${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)}
+          echo "Checking $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Download every file of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir rel
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir rel
+          ls -l rel
+      - name: All 8 files are there
+        run: |
+          for f in Dotcleaner-macOS.dmg Dotcleaner-Windows.exe Dotcleaner-Linux-x86_64 Dotcleaner-Linux-arm64 \
+                   Dotcleaner-console.zip Dotcleaner-shell.zip dotcleaner.sh SHA256SUMS.txt; do
+            [ -s "rel/$f" ] || { echo "::error::$f is missing from $TAG"; exit 1; }
+          done
+      - name: Checksums (SHA256SUMS.txt)
+        run: cd rel && sha256sum -c SHA256SUMS.txt
+      - name: Terminal version (dotcleaner.sh and Dotcleaner-shell.zip)
+        run: |
+          v=${TAG#v}
+          [ "$(sh rel/dotcleaner.sh --version)" = "dotcleaner $v" ] || { echo "::error::dotcleaner.sh is not $v"; exit 1; }
+          unzip -q rel/Dotcleaner-shell.zip -d shell
+          cmp "shell/dotcleaner-$v/dotcleaner.sh" rel/dotcleaner.sh
+          for f in dotcleaner.command install.sh README.md README.fr.md LICENSE; do
+            [ -s "shell/dotcleaner-$v/$f" ] || { echo "::error::$f is missing from Dotcleaner-shell.zip"; exit 1; }
+          done
+          card=$(mktemp -d)
+          mkdir -p "$card/roms/gba" "$card/.Spotlight-V100"
+          printf x > "$card/roms/gba/Pokemon.gba"; printf x > "$card/roms/gba/._Pokemon.gba"
+          printf x > "$card/roms/gba/.DS_Store";   printf x > "$card/roms/gba/Game._beta.gba"
+          sh rel/dotcleaner.sh -y -q "$card"
+          [ -f "$card/roms/gba/Pokemon.gba" ] && [ -f "$card/roms/gba/Game._beta.gba" ]
+          [ ! -e "$card/roms/gba/._Pokemon.gba" ] && [ ! -e "$card/roms/gba/.DS_Store" ] && [ ! -e "$card/.Spotlight-V100" ]
+          echo "terminal version $v: cleaned the test card, games kept"
+      - name: Console zip on real mounted cards (9 firmwares)
+        run: |
+          sudo apt-get update && sudo apt-get install -y fdisk
+          unzip -q rel/Dotcleaner-console.zip -d console-zip
+          grep -q "^VERSION=\"${TAG#v}\"$" console-zip/Dotcleaner.sh || { echo "::error::console zip is not ${TAG#v}"; exit 1; }
+          sudo sh tests/real_mounts.sh console-zip
+
+  linux:
+    name: Linux app (${{ matrix.arch }})
+    needs: files
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Download and start it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.files.outputs.tag }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "Dotcleaner-Linux-${{ matrix.arch }}"
+          chmod 755 "Dotcleaner-Linux-${{ matrix.arch }}"
+          QT_QPA_PLATFORM=offscreen "./Dotcleaner-Linux-${{ matrix.arch }}" --selftest
+
+  macos:
+    name: Mac app (.dmg)
+    needs: files
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download, mount, check the version, start it (Apple Silicon and Intel)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.files.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p Dotcleaner-macOS.dmg
+          hdiutil attach -nobrowse -mountpoint /tmp/dcdmg Dotcleaner-macOS.dmg
+          app=/tmp/dcdmg/Dotcleaner.app
+          v=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+          echo "app version $v"
+          [ "$v" = "${TAG#v}" ] || { echo "::error::the Mac app says $v, expected ${TAG#v}"; exit 1; }
+          lipo -archs "$app/Contents/MacOS/Dotcleaner" | grep -q x86_64
+          lipo -archs "$app/Contents/MacOS/Dotcleaner" | grep -q arm64
+          "$app/Contents/MacOS/Dotcleaner" --selftest
+          sudo softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
+          arch -x86_64 "$app/Contents/MacOS/Dotcleaner" --selftest
+          hdiutil detach /tmp/dcdmg
+
+  windows:
+    name: Windows app (.exe)
+    needs: files
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download, check the version, start it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.files.outputs.tag }}
+        run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -p Dotcleaner-Windows.exe
+          $want = $env:TAG.TrimStart('v')
+          $v = (Get-Item Dotcleaner-Windows.exe).VersionInfo.ProductVersion
+          Write-Host "app version $v"
+          if (-not $v.StartsWith($want)) { Write-Error "the Windows app says $v, expected $want"; exit 1 }
+          $p = Start-Process -FilePath .\Dotcleaner-Windows.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Write-Error "selftest failed ($($p.ExitCode))"; exit 1 }
+          Write-Host "Windows app $want OK"

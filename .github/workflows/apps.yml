@@ -15,6 +15,11 @@ on:
         type: boolean
         default: false
   workflow_call:
+    inputs:
+      update_screenshots:
+        description: "Also update the README screenshots (release.yml sets it)"
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -189,7 +194,7 @@ jobs:
   screenshots:
     name: Update README screenshots
     needs: [macos, windows, linux]
-    if: github.event_name == 'workflow_dispatch' && inputs.update_screenshots
+    if: inputs.update_screenshots
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -201,13 +206,17 @@ jobs:
           name: screenshots-macos
           path: screenshots-macos
       - run: python3 -m pip install pillow && python3 tools/montage.py screenshots-macos
+      - name: Social preview (docs/social-preview.png) with the new screenshots
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-inter
+          python3 tools/make_social.py
       - name: Commit the screenshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/app-*.png
+          git add docs/app-*.png docs/social-preview.png
           git diff --cached --quiet && { echo "Screenshots unchanged"; exit 0; }
-          git commit -m "docs: update app screenshots (macOS)"
+          git commit -m "docs: update app screenshots (macOS) and social preview"
           git push
           gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
         env:
