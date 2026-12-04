@@ -26,7 +26,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Deletion audit of the app engine
@@ -105,11 +105,11 @@ jobs:
           ls -lh "$DMG"
       - name: Screenshots (native macOS look)
         run: dist/Dotcleaner.app/Contents/MacOS/Dotcleaner --screenshots screenshots-macos
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-macos
           path: "*.dmg"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-macos
           path: screenshots-macos
@@ -128,7 +128,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Libraries for Qt
@@ -143,7 +143,7 @@ jobs:
           chmod 755 "Dotcleaner-Linux-${{ matrix.arch }}"
           ls -lh "Dotcleaner-Linux-${{ matrix.arch }}"
           ldd --version | head -n 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-linux-${{ matrix.arch }}
           path: Dotcleaner-Linux-*
@@ -154,7 +154,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m pip install PySide6-Essentials pyinstaller
@@ -177,11 +177,11 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\dotcleaner.exe -ArgumentList '--screenshots','screenshots-windows' -Wait -PassThru
           if ($p.ExitCode -ne 0) { exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-windows
           path: "*.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-windows
           path: screenshots-windows
@@ -196,7 +196,7 @@ jobs:
       actions: write          # to start the website deploy (pushes made here do not trigger it)
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: screenshots-macos
           path: screenshots-macos
