@@ -58,8 +58,8 @@ All three use the same cleaning rules and the same four steps:
 
    | System | File | Then |
    | --- | --- | --- |
-   | **macOS** 13+ (Intel & Apple Silicon) | [Dotcleaner-macOS.dmg](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-macOS.dmg) | Open it, drag **Dotcleaner** to **Applications** |
-   | **Windows** 10 / 11 | [Dotcleaner-Windows.exe](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows.exe) | Double-click it (nothing to install) |
+   | **macOS** 11+ (Intel & Apple Silicon) | [Dotcleaner-macOS.dmg](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-macOS.dmg) | Open it, drag **Dotcleaner** to **Applications** |
+   | **Windows** 10 / 11 (ARM PC: [ARM64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows-ARM64.exe)) | [Dotcleaner-Windows.exe](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows.exe) | Double-click it (nothing to install) |
    | **Linux** PC, Steam Deck | [Dotcleaner-Linux-x86_64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Linux-x86_64) | `chmod +x` it, then run it |
    | **Linux** Raspberry Pi (64-bit) | [Dotcleaner-Linux-arm64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Linux-arm64) | `chmod +x` it, then run it |
 
@@ -214,12 +214,14 @@ Exit codes: `0` OK · `1` error on at least one drive · `2` wrong usage · `130
 
 | System | App | Shell |
 | --- | --- | --- |
-| macOS 13+ (Intel & Apple Silicon) | ✅ | ✅ |
-| macOS 12 or older | — | ✅ |
-| Windows 10 / 11 | ✅ | ✅ in WSL |
-| Linux x86_64 — Steam Deck, Ubuntu 22.04+, Debian 12+, Fedora… | ✅ | ✅ |
-| Linux ARM64 — Raspberry Pi OS 13+, Ubuntu 24.04+… | ✅ | ✅ |
+| macOS 11+ (Intel & Apple Silicon) | ✅ | ✅ |
+| macOS 10.15 or older | — | ✅ |
+| Windows 10 / 11 (regular and ARM PCs: Snapdragon, Surface Pro X…) | ✅ | ✅ in WSL |
+| Linux x86_64 — Steam Deck, Ubuntu 20.04+, Debian 10+, Fedora, RHEL / AlmaLinux 8+, openSUSE… | ✅ | ✅ |
+| Linux ARM64 — Raspberry Pi OS 11+, Ubuntu 20.04+, Debian 11+… | ✅ | ✅ |
 | Older Linux, 32-bit Raspberry Pi, ChromeOS (Linux) | — | ✅ |
+
+The apps are tested on every release: Linux on Ubuntu 20.04 / 22.04 / 24.04, Debian 11 / 12, Fedora, AlmaLinux 8 / 9 and openSUSE; macOS and Windows (regular and ARM PCs) on GitHub's machines. macOS 11 and 12 are targeted by the build but not run in the tests. If the app does not start on an old Linux, the shell script (`dotcleaner.sh`) works everywhere.
 
 **Consoles** — the launcher finds every card and partition with games by itself.
 

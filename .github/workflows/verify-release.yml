@@ -46,9 +46,9 @@ jobs:
           mkdir rel
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir rel
           ls -l rel
-      - name: All 8 files are there
+      - name: All 9 files are there
         run: |
-          for f in Dotcleaner-macOS.dmg Dotcleaner-Windows.exe Dotcleaner-Linux-x86_64 Dotcleaner-Linux-arm64 \
+          for f in Dotcleaner-macOS.dmg Dotcleaner-Windows.exe Dotcleaner-Windows-ARM64.exe Dotcleaner-Linux-x86_64 Dotcleaner-Linux-arm64 \
                    Dotcleaner-console.zip Dotcleaner-shell.zip dotcleaner.sh SHA256SUMS.txt; do
             [ -s "rel/$f" ] || { echo "::error::$f is missing from $TAG"; exit 1; }
           done
@@ -79,28 +79,25 @@ jobs:
           sudo sh tests/real_mounts.sh console-zip
 
   linux:
-    name: Linux app (${{ matrix.arch }})
+    name: Linux app (${{ matrix.arch }}) on other distributions
     needs: files
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            arch: x86_64
-          - os: ubuntu-24.04-arm
-            arch: arm64
+          - {os: ubuntu-22.04, arch: x86_64}
+          - {os: ubuntu-24.04-arm, arch: arm64}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - name: Download and start it
+      - uses: actions/checkout@v7
+      - name: Download it, then start it on Ubuntu 20.04 to 24.04, Debian 11/12, Fedora, AlmaLinux, openSUSE
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.files.outputs.tag }}
         run: |
-          sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "Dotcleaner-Linux-${{ matrix.arch }}"
-          chmod 755 "Dotcleaner-Linux-${{ matrix.arch }}"
-          QT_QPA_PLATFORM=offscreen "./Dotcleaner-Linux-${{ matrix.arch }}" --selftest
+          sh tests/linux_distros.sh "Dotcleaner-Linux-${{ matrix.arch }}" "${{ matrix.arch }}"
 
   macos:
     name: Mac app (.dmg)
@@ -127,9 +124,15 @@ jobs:
           hdiutil detach /tmp/dcdmg
 
   windows:
-    name: Windows app (.exe)
+    name: Windows app (${{ matrix.name }})
     needs: files
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, name: x64, file: Dotcleaner-Windows.exe}
+          - {os: windows-11-arm, name: ARM64, file: Dotcleaner-Windows-ARM64.exe}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - name: Download, check the version, start it
@@ -138,11 +141,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.files.outputs.tag }}
         run: |
-          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -p Dotcleaner-Windows.exe
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -p '${{ matrix.file }}'
           $want = $env:TAG.TrimStart('v')
-          $v = (Get-Item Dotcleaner-Windows.exe).VersionInfo.ProductVersion
+          $v = (Get-Item '${{ matrix.file }}').VersionInfo.ProductVersion
           Write-Host "app version $v"
           if (-not $v.StartsWith($want)) { Write-Error "the Windows app says $v, expected $want"; exit 1 }
-          $p = Start-Process -FilePath .\Dotcleaner-Windows.exe -ArgumentList '--selftest' -Wait -PassThru
+          $p = Start-Process -FilePath '.\${{ matrix.file }}' -ArgumentList '--selftest' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Write-Error "selftest failed ($($p.ExitCode))"; exit 1 }
-          Write-Host "Windows app $want OK"
+          Write-Host "Windows app ${{ matrix.name }} $want OK"

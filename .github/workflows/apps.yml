@@ -1,7 +1,8 @@
 name: Apps (.dmg / .exe)
 
 # Tests the Python engine and the desktop app on macOS, Windows and Linux,
-# then builds Dotcleaner-macOS.dmg, Dotcleaner-Windows.exe and the Linux apps.
+# then builds Dotcleaner-macOS.dmg (macOS 11+), Dotcleaner-Windows.exe and -ARM64.exe, and the
+# Linux apps (built in old distributions: glibc 2.28 / 2.31), and starts the Linux apps on 6-9 distributions.
 # The built files are available under "Artifacts" on each run, and are
 # attached to the GitHub release by release.yml.
 
@@ -59,7 +60,8 @@ jobs:
           PY=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
           lipo -archs "$PY"
           echo "PY=$PY" >> "$GITHUB_ENV"
-      - run: $PY -m pip install PySide6-Essentials pyinstaller
+      # PySide6 6.7.3 is the last version that runs on macOS 11 (Big Sur); newer ones need macOS 13+
+      - run: $PY -m pip install PySide6-Essentials==6.7.3 pyinstaller
       - name: Build Dotcleaner.app (universal2)
         run: |
           $PY -m PyInstaller --noconfirm --windowed --target-arch universal2 --name Dotcleaner \
@@ -82,6 +84,15 @@ jobs:
           codesign --force --deep --sign - dist/Dotcleaner.app
           codesign --verify --deep --strict dist/Dotcleaner.app
           test "$(plutil -extract CFBundleShortVersionString raw "$PLIST")" = "$VERSION"
+      - name: Lowest macOS every file of the app runs on (must be 11.0)
+        run: |
+          find dist/Dotcleaner.app -type f | while read -r f; do
+            file "$f" | grep -q Mach-O || continue
+            otool -l "$f" | awk '/^ *cmd /{m=($2=="LC_BUILD_VERSION")?"b":(($2=="LC_VERSION_MIN_MACOSX")?"v":"")}
+                                 m=="b" && $1=="minos"{print $2} m=="v" && $1=="version"{print $2}'
+          done | sort -V -u > minos.txt
+          echo "minimum macOS versions found: $(tr '\n' ' ' < minos.txt)"
+          [ "$(tail -n 1 minos.txt | cut -d. -f1)" -le 11 ] || { echo "::error::a file of the app needs macOS $(tail -n 1 minos.txt)"; exit 1; }
       - name: Both architectures inside (Intel x86_64 + Apple Silicon arm64)
         run: |
           for f in dist/Dotcleaner.app/Contents/MacOS/Dotcleaner $(find dist/Dotcleaner.app -name QtCore -type f | head -n 1); do
@@ -120,43 +131,68 @@ jobs:
           path: screenshots-macos
 
   linux:
-    name: Build Linux app (${{ matrix.arch }})
+    name: Build Linux app (${{ matrix.arch }}, glibc ${{ matrix.glibc }})
     needs: test
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04        # glibc 2.35: Steam Deck, Ubuntu 22.04+, Debian 12+, Fedora...
+          - os: ubuntu-22.04
             arch: x86_64
-          - os: ubuntu-24.04-arm    # glibc 2.39: Raspberry Pi OS 13+, Ubuntu 24.04+ on ARM
+            image: almalinux:8          # glibc 2.28: Ubuntu 20.04, Debian 10, RHEL 8, Steam Deck...
+            glibc: "2.28"
+            pyside: PySide6-Essentials
+          - os: ubuntu-24.04-arm
             arch: arm64
+            image: python:3.12-bullseye  # glibc 2.31: Raspberry Pi OS 11, Ubuntu 20.04...
+            glibc: "2.31"
+            pyside: PySide6-Essentials==6.7.3   # last one built for glibc < 2.39 on ARM
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Libraries for Qt
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3
-      - run: python -m pip install PySide6-Essentials pyinstaller
-      - name: Build the Linux app (one file)
-        run: pyinstaller --noconfirm --onefile --name dotcleaner --add-data "assets/icon.png:assets" app/dotcleaner_gui.py
-      - name: Self-test of the Linux app
+      - name: Build and self-test inside an old distribution
         run: |
-          QT_QPA_PLATFORM=offscreen dist/dotcleaner --selftest
+          docker run --rm -v "$PWD:/w" -w /w "${{ matrix.image }}" \
+            sh tools/build_linux_container.sh "${{ matrix.pyside }}"
+          sudo chown -R "$USER" dist
           cp dist/dotcleaner "Dotcleaner-Linux-${{ matrix.arch }}"
           chmod 755 "Dotcleaner-Linux-${{ matrix.arch }}"
           ls -lh "Dotcleaner-Linux-${{ matrix.arch }}"
-          ldd --version | head -n 1
       - uses: actions/upload-artifact@v7
         with:
           name: dotcleaner-linux-${{ matrix.arch }}
           path: Dotcleaner-Linux-*
 
+  linux-distros:
+    name: Linux app on other distributions (${{ matrix.arch }})
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, arch: x86_64}
+          - {os: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dotcleaner-linux-${{ matrix.arch }}
+      - run: sh tests/linux_distros.sh "Dotcleaner-Linux-${{ matrix.arch }}" "${{ matrix.arch }}"
+
   windows:
-    name: Build .exe (Windows)
+    name: Build .exe (Windows ${{ matrix.name }})
     needs: test
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, name: x64, file: Dotcleaner-Windows.exe}        # PCs (also runs on Windows ARM)
+          - {os: windows-11-arm, name: ARM64, file: Dotcleaner-Windows-ARM64.exe}  # Snapdragon PCs, native speed
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -173,27 +209,29 @@ jobs:
           $p = Start-Process -FilePath dist\dotcleaner.exe -ArgumentList '--selftest' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Write-Error "selftest failed ($($p.ExitCode))"; exit 1 }
           $v = (Select-String -Path app\dotcleaner_core.py -Pattern '^VERSION = "(.*)"').Matches[0].Groups[1].Value
-          Copy-Item dist\dotcleaner.exe Dotcleaner-Windows.exe
-          $info = (Get-Item Dotcleaner-Windows.exe).VersionInfo
+          Copy-Item dist\dotcleaner.exe '${{ matrix.file }}'
+          $info = (Get-Item '${{ matrix.file }}').VersionInfo
           $info | Format-List ProductName, ProductVersion, FileDescription, LegalCopyright
           if ($info.ProductVersion -ne $v -or $info.ProductName -ne 'Dotcleaner') { Write-Error "wrong version info"; exit 1 }
       - name: Screenshots (native Windows look)
+        if: matrix.name == 'x64'
         shell: pwsh
         run: |
           $p = Start-Process -FilePath dist\dotcleaner.exe -ArgumentList '--screenshots','screenshots-windows' -Wait -PassThru
           if ($p.ExitCode -ne 0) { exit 1 }
       - uses: actions/upload-artifact@v7
         with:
-          name: dotcleaner-windows
+          name: dotcleaner-windows-${{ matrix.name }}
           path: "*.exe"
       - uses: actions/upload-artifact@v7
+        if: matrix.name == 'x64'
         with:
           name: screenshots-windows
           path: screenshots-windows
 
   screenshots:
     name: Update README screenshots
-    needs: [macos, windows, linux]
+    needs: [macos, windows, linux, linux-distros]
     if: inputs.update_screenshots
     runs-on: ubuntu-latest
     permissions:
