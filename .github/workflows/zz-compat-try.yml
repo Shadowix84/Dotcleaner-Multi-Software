@@ -1,0 +1,54 @@
+name: zz compat try
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  linux-old:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build in AlmaLinux 8 (glibc 2.28)
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w almalinux:8 sh -ec '
+            dnf -y -q install python3.12 python3.12-pip binutils mesa-libEGL libxkbcommon fontconfig dbus-libs libglvnd-glx
+            python3.12 -m pip install -q PySide6-Essentials pyinstaller
+            python3.12 -m PyInstaller --noconfirm --onefile --name dotcleaner --add-data "assets/icon.png:assets" app/dotcleaner_gui.py
+            ldd --version | head -n1
+            QT_QPA_PLATFORM=offscreen dist/dotcleaner --selftest
+            objdump -T dist/dotcleaner | grep -o "GLIBC_[0-9.]*" | sort -uV | tail -n1
+          '
+          sudo chown -R "$USER" dist
+          cp dist/dotcleaner "Dotcleaner-Linux-${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: old-${{ matrix.arch }}
+          path: Dotcleaner-Linux-*
+  windows-arm:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -c "import platform;print(platform.machine())"
+      - run: python -m pip install PySide6-Essentials pyinstaller
+      - run: |
+          python tools/win_version.py
+          pyinstaller --noconfirm --onefile --windowed --name dotcleaner --icon assets/icon.ico --version-file build/version_info.txt --add-data "assets/icon.png;assets" app/dotcleaner_gui.py
+      - shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\dotcleaner.exe -ArgumentList '--selftest' -Wait -PassThru
+          Write-Host "exit $($p.ExitCode)"
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winarm
+          path: dist/dotcleaner.exe
