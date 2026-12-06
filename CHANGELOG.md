@@ -2,6 +2,19 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [2.6.0] — 2026-12-06 — Runs on many more computers
+
+### Apps
+- **Mac:** the app now runs on **macOS 11 (Big Sur) and later** (was macOS 13), Intel and Apple Silicon.
+- **Windows:** new **`Dotcleaner-Windows-ARM64.exe`** for Snapdragon / ARM PCs (the normal `.exe` still works everywhere).
+- **Linux PC:** the app now runs on **Ubuntu 20.04+, Debian 10+, RHEL / AlmaLinux 8+**, Fedora, openSUSE and Steam Deck (was Ubuntu 22.04+).
+- **Raspberry Pi (64-bit):** the app now runs on **Raspberry Pi OS 11+** and Ubuntu 20.04+ (was Raspberry Pi OS 13+).
+
+### Checked
+- The Linux apps are started on Ubuntu 20.04 / 22.04 / 24.04, Debian 11 / 12, Fedora, AlmaLinux 8 / 9 and openSUSE on every change and on every release.
+- Every release is downloaded again and checked (checksums, each app starts with the right version, console zip on 9 firmwares).
+- macOS 11 and 12 are built for and checked in the files, but not run on a real Mac of that age.
+
 ## [2.5.0] — 2026-11-27 — Works on many more devices
 
 ### New firmwares, ready to copy
