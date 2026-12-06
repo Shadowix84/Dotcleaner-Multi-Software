@@ -19,7 +19,7 @@ for img in $IMAGES; do
       prep='sed -i "s#deb.debian.org/debian-security#archive.debian.org/debian-security#; s#deb.debian.org/debian#archive.debian.org/debian#; /bullseye-updates/d" /etc/apt/sources.list; '$APT ;;
     ubuntu:*|debian:*) prep=$APT ;;
     fedora:*|almalinux:*) prep='dnf -y -q install mesa-libEGL mesa-libGL libxkbcommon fontconfig dbus-libs >/dev/null' ;;
-    opensuse/*) prep='zypper -q -n install libEGL1 libGL1 libxkbcommon0 fontconfig libdbus-1-3 >/dev/null' ;;
+    opensuse/*) prep='zypper -q -n install Mesa-libEGL1 Mesa-libGL1 libxkbcommon0 fontconfig libdbus-1-3 >/dev/null' ;;
   esac
   out=$(docker run --rm -v "$APP:/app:ro" -e QT_QPA_PLATFORM=offscreen "$img" sh -c "$prep && /app --selftest" 2>&1)
   if printf '%s\n' "$out" | grep -q 'SELFTEST OK'; then
