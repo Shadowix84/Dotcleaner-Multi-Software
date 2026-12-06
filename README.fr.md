@@ -58,8 +58,8 @@ Les trois utilisent les mêmes règles de nettoyage et les mêmes quatre étapes
 
    | Système | Fichier | Ensuite |
    | --- | --- | --- |
-   | **macOS** 13+ (Intel et Apple Silicon) | [Dotcleaner-macOS.dmg](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-macOS.dmg) | Ouvrez-le, glissez **Dotcleaner** dans **Applications** |
-   | **Windows** 10 / 11 | [Dotcleaner-Windows.exe](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows.exe) | Double-cliquez dessus (rien à installer) |
+   | **macOS** 11+ (Intel et Apple Silicon) | [Dotcleaner-macOS.dmg](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-macOS.dmg) | Ouvrez-le, glissez **Dotcleaner** dans **Applications** |
+   | **Windows** 10 / 11 (PC ARM : [ARM64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows-ARM64.exe)) | [Dotcleaner-Windows.exe](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Windows.exe) | Double-cliquez dessus (rien à installer) |
    | **Linux** PC, Steam Deck | [Dotcleaner-Linux-x86_64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Linux-x86_64) | `chmod +x`, puis lancez-le |
    | **Linux** Raspberry Pi (64 bits) | [Dotcleaner-Linux-arm64](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/Dotcleaner-Linux-arm64) | `chmod +x`, puis lancez-le |
 
@@ -217,12 +217,14 @@ Codes de sortie : `0` OK · `1` erreur sur au moins un lecteur · `2` mauvaise u
 
 | Système | Application | Shell |
 | --- | --- | --- |
-| macOS 13+ (Intel et Apple Silicon) | ✅ | ✅ |
-| macOS 12 ou plus ancien | — | ✅ |
-| Windows 10 / 11 | ✅ | ✅ dans WSL |
-| Linux x86_64 — Steam Deck, Ubuntu 22.04+, Debian 12+, Fedora… | ✅ | ✅ |
-| Linux ARM64 — Raspberry Pi OS 13+, Ubuntu 24.04+… | ✅ | ✅ |
+| macOS 11+ (Intel et Apple Silicon) | ✅ | ✅ |
+| macOS 10.15 ou plus ancien | — | ✅ |
+| Windows 10 / 11 (PC classique et ARM : Snapdragon, Surface Pro X…) | ✅ | ✅ dans WSL |
+| Linux x86_64 — Steam Deck, Ubuntu 20.04+, Debian 10+, Fedora, RHEL / AlmaLinux 8+, openSUSE… | ✅ | ✅ |
+| Linux ARM64 — Raspberry Pi OS 11+, Ubuntu 20.04+, Debian 11+… | ✅ | ✅ |
 | Linux plus ancien, Raspberry Pi 32 bits, ChromeOS (Linux) | — | ✅ |
+
+Les applis sont testées à chaque version : Linux sur Ubuntu 20.04 / 22.04 / 24.04, Debian 11 / 12, Fedora, AlmaLinux 8 / 9 et openSUSE ; macOS et Windows (PC classique et ARM) sur les machines de GitHub. macOS 11 et 12 sont visés par la compilation mais pas lancés dans les tests. Si l'appli ne démarre pas sur un vieux Linux, le script (`dotcleaner.sh`) marche partout.
 
 **Consoles** — le lanceur trouve tout seul chaque carte et chaque partition qui contient des jeux.
 

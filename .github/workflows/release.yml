@@ -66,10 +66,10 @@ jobs:
             echo
             echo "| I want to clean my card… | Download |"
             echo "| --- | --- |"
-            echo "| 🍎 on my **Mac** (macOS 13+, Intel and Apple Silicon) | [**Dotcleaner-macOS.dmg**]($DL/Dotcleaner-macOS.dmg) |"
-            echo "| 🪟 on my **Windows** PC (10 / 11) | [**Dotcleaner-Windows.exe**]($DL/Dotcleaner-Windows.exe) |"
-            echo "| 🐧 on **Linux** (PC, Steam Deck) | [**Dotcleaner-Linux-x86_64**]($DL/Dotcleaner-Linux-x86_64) |"
-            echo "| 🐧 on a **Raspberry Pi** (64-bit) | [**Dotcleaner-Linux-arm64**]($DL/Dotcleaner-Linux-arm64) |"
+            echo "| 🍎 on my **Mac** (macOS 11+, Intel and Apple Silicon) | [**Dotcleaner-macOS.dmg**]($DL/Dotcleaner-macOS.dmg) |"
+            echo "| 🪟 on my **Windows** PC (10 / 11) | [**Dotcleaner-Windows.exe**]($DL/Dotcleaner-Windows.exe) — Snapdragon / ARM PC: [Dotcleaner-Windows-ARM64.exe]($DL/Dotcleaner-Windows-ARM64.exe) |"
+            echo "| 🐧 on **Linux** (PC, Steam Deck — Ubuntu 20.04+, Debian 10+, Fedora…) | [**Dotcleaner-Linux-x86_64**]($DL/Dotcleaner-Linux-x86_64) |"
+            echo "| 🐧 on a **Raspberry Pi** (64-bit, Raspberry Pi OS 11+) | [**Dotcleaner-Linux-arm64**]($DL/Dotcleaner-Linux-arm64) |"
             echo "| 🎮 **on the console itself** — ArkOS, Knulli, Batocera, ROCKNIX, muOS, MinUI, TrimUI, Onion… | [**Dotcleaner-console.zip**]($DL/Dotcleaner-console.zip) — its \`README.txt\` says where to copy it |"
             echo
             echo "The other files below are for advanced use, and *Source code* is added by GitHub: you can ignore them."
@@ -123,11 +123,11 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           (cd console && zip -r ../Dotcleaner-console.zip .)
-          cp apps/Dotcleaner-macOS.dmg apps/Dotcleaner-Windows.exe apps/Dotcleaner-Linux-* .
-          sha256sum Dotcleaner-macOS.dmg Dotcleaner-Windows.exe Dotcleaner-Linux-* Dotcleaner-console.zip \
+          cp apps/Dotcleaner-macOS.dmg apps/Dotcleaner-Windows*.exe apps/Dotcleaner-Linux-* .
+          sha256sum Dotcleaner-macOS.dmg Dotcleaner-Windows*.exe Dotcleaner-Linux-* Dotcleaner-console.zip \
             Dotcleaner-shell.zip dotcleaner.sh > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          rm Dotcleaner-macOS.dmg Dotcleaner-Windows.exe Dotcleaner-Linux-*
+          rm Dotcleaner-macOS.dmg Dotcleaner-Windows*.exe Dotcleaner-Linux-*
 
       - name: Create the release
         env:
@@ -138,7 +138,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "${{ steps.notes.outputs.title }}" \
             --notes-file notes.md \
-            apps/Dotcleaner-macOS.dmg apps/Dotcleaner-Windows.exe apps/Dotcleaner-Linux-* Dotcleaner-console.zip \
+            apps/Dotcleaner-macOS.dmg apps/Dotcleaner-Windows*.exe apps/Dotcleaner-Linux-* Dotcleaner-console.zip \
             Dotcleaner-shell.zip dotcleaner.sh SHA256SUMS.txt
 
   tidy:
