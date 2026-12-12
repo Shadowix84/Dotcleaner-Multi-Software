@@ -79,6 +79,10 @@
 
   /* sections */
   section { padding: 72px 0; }
+  .verify { margin-top: 28px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; }
+  .verify pre { overflow-x: auto; padding: 12px 14px; border-radius: 10px; background: #0d1117; color: #e6edf3; font-size: .85rem; }
+  .updbar { padding: 10px 16px; text-align: center; font-weight: 600; background: #e7f6ec; color: #14532d; }
+  .updbar.new { background: #fff3cd; color: #664d03; }
   .demo { text-align: center; margin-top: 34px; }
   .demo video { width: 100%; max-width: 380px; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .devs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
@@ -184,6 +188,7 @@
 </style>
 </head>
 <body>
+<div id="updbar" class="updbar" role="status" hidden></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#"><img src="icon-256.png" alt="">Dotcleaner</a>
@@ -390,6 +395,13 @@
       <div class="card"><div class="ico">🧪</div><h3 data-t="tech3t"></h3><p data-t="tech3"></p></div>
       <div class="card"><div class="ico">📖</div><h3 data-t="tech4t"></h3><p data-t="tech4"></p></div>
     </div>
+    <div class="verify">
+      <h3 data-t="ver_t"></h3>
+      <p data-t="ver_d"></p>
+      <pre>shasum -a 256 -c SHA256SUMS.txt --ignore-missing          # macOS, Linux
+Get-FileHash .\Dotcleaner-Windows.exe -Algorithm SHA256     # Windows (PowerShell)</pre>
+      <p class="small"><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+    </div>
   </div>
 </section>
 
@@ -423,6 +435,7 @@
   <div class="wrap">
     <span>Dotcleaner · <span data-t="license"></span> · © 2026 Shadowix84</span>
     <span><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software">GitHub</a> ·
+      <a href="faq/dot-underscore-files.html" data-faq data-t="faq_links"></a> ·
       <a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/CHANGELOG.md" data-t="changelog"></a> ·
       <a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new/choose" data-t="report"></a></span>
   </div>
@@ -466,6 +479,9 @@ const T = {
     shell_cmd: "Prefer the terminal? Install the shell version in one line, then type dotcleaner:",
     copy: "Copy", copied: "Copied!", all_versions: "All versions and checksums",
     demo_cap: "Ten seconds, for real: pick the card, scan, clean, done.", devs_t: "Step-by-step guide for your console:",
+    upd_ok: "You have the latest version ({have}).", upd_new: "A new version is available: {latest} (you have {have}). Download it below.",
+    ver_t: "Check your download", ver_d: "Each release has a checksum file. Compare it with your download to be sure the file is the real one and was not changed on the way.",
+    faq_links: "What are ._ files?",
     trailer_title: "See it in 35 seconds", trailer_lead: "The trailer: the problem, the app, the console.",
     faq_title: "Questions",
     q1: "Why do ghost games come back?", a1: "macOS adds them again every time it writes to the card. Run Dotcleaner after copying new games — on the console it takes a few seconds.",
@@ -515,6 +531,9 @@ const T = {
     shell_cmd: "Vous préférez le terminal ? Installez la version shell en une ligne, puis tapez dotcleaner :",
     copy: "Copier", copied: "Copié !", all_versions: "Toutes les versions et sommes de contrôle",
     demo_cap: "Dix secondes chrono : choisir la carte, analyser, nettoyer, terminé.", devs_t: "Guide pas à pas pour votre console :",
+    upd_ok: "Vous avez la dernière version ({have}).", upd_new: "Une nouvelle version est disponible : {latest} (vous avez {have}). Téléchargez-la ci-dessous.",
+    ver_t: "Vérifier votre téléchargement", ver_d: "Chaque version a un fichier de sommes de contrôle. Comparez-le avec votre téléchargement pour être sûr que le fichier est le bon et n'a pas été modifié en route.",
+    faq_links: "C'est quoi les fichiers ._ ?",
     trailer_title: "Voyez-le en 35 secondes", trailer_lead: "Le trailer : le problème, l'appli, la console.",
     faq_title: "Questions",
     q1: "Pourquoi les jeux fantômes reviennent-ils ?", a1: "macOS les rajoute à chaque fois qu'il écrit sur la carte. Lancez Dotcleaner après avoir copié de nouveaux jeux — sur la console, ça prend quelques secondes.",
@@ -564,6 +583,9 @@ const T = {
     shell_cmd: "¿Prefieres el terminal? Instala la versión shell en una línea y escribe dotcleaner:",
     copy: "Copiar", copied: "¡Copiado!", all_versions: "Todas las versiones y sumas de comprobación",
     demo_cap: "Diez segundos: elegir la tarjeta, analizar, limpiar, listo.", devs_t: "Guía paso a paso para tu consola:",
+    upd_ok: "Tienes la última versión ({have}).", upd_new: "Hay una nueva versión: {latest} (tienes la {have}). Descárgala abajo.",
+    ver_t: "Comprueba tu descarga", ver_d: "Cada versión tiene un archivo de sumas de comprobación. Compáralo con tu descarga para asegurarte de que es el archivo original y no se modificó por el camino.",
+    faq_links: "¿Qué son los archivos ._?",
     trailer_title: "Míralo en 35 segundos", trailer_lead: "El tráiler: el problema, la app, la consola.",
     faq_title: "Preguntas",
     q1: "¿Por qué vuelven los juegos fantasma?", a1: "macOS los vuelve a crear cada vez que escribe en la tarjeta. Usa Dotcleaner después de copiar juegos nuevos — en la consola tarda unos segundos.",
@@ -613,6 +635,9 @@ const T = {
     shell_cmd: "更喜欢终端？一行命令安装命令行版本，然后输入 dotcleaner：",
     copy: "复制", copied: "已复制！", all_versions: "所有版本和校验值",
     demo_cap: "十秒搞定：选择存储卡、扫描、清理、完成。", devs_t: "适合你的掌机的分步指南：",
+    upd_ok: "你已是最新版本（{have}）。", upd_new: "有新版本：{latest}（你的是 {have}）。请在下方下载。",
+    ver_t: "校验你的下载文件", ver_d: "每个版本都附带校验和文件。把它和你下载的文件对比，就能确认文件是正版，途中没有被改动。",
+    faq_links: "._ 文件是什么？",
     trailer_title: "35 秒看懂", trailer_lead: "预告片：问题、应用、掌机。",
     faq_title: "常见问题",
     q1: "为什么幽灵游戏又出现了？", a1: "macOS 每次写入存储卡都会重新生成它们。复制新游戏后运行一次 Dotcleaner 即可——在掌机上只需几秒钟。",
@@ -662,6 +687,9 @@ const T = {
     shell_cmd: "टर्मिनल पसंद है? शेल संस्करण एक लाइन में इंस्टॉल करें, फिर dotcleaner टाइप करें:",
     copy: "कॉपी करें", copied: "कॉपी हो गया!", all_versions: "सभी संस्करण और चेकसम",
     demo_cap: "सिर्फ़ दस सेकंड: कार्ड चुनें, स्कैन करें, साफ़ करें, हो गया।", devs_t: "आपके कंसोल के लिए चरण-दर-चरण गाइड:",
+    upd_ok: "आपके पास नवीनतम संस्करण है ({have})।", upd_new: "नया संस्करण उपलब्ध है: {latest} (आपके पास {have} है)। नीचे से डाउनलोड करें।",
+    ver_t: "अपना डाउनलोड जाँचें", ver_d: "हर संस्करण के साथ एक चेकसम फ़ाइल होती है। उसे अपने डाउनलोड से मिलाएँ, ताकि पक्का हो कि फ़ाइल असली है और रास्ते में बदली नहीं गई।",
+    faq_links: "._ फ़ाइलें क्या हैं?",
     trailer_title: "35 सेकंड में देखें", trailer_lead: "ट्रेलर: समस्या, ऐप, कंसोल।",
     faq_title: "सवाल",
     q1: "नकली गेम फिर क्यों आ जाते हैं?", a1: "macOS हर बार कार्ड पर लिखते समय इन्हें फिर बना देता है। नए गेम कॉपी करने के बाद Dotcleaner चलाएँ — कंसोल पर इसमें कुछ ही सेकंड लगते हैं।",
@@ -680,6 +708,22 @@ const T = {
 const sel = document.getElementById("lang");
 const langButtons = document.querySelectorAll("#langs button");
 let dlTotal = 0;
+const qs = new URLSearchParams(location.search);       // the app's "Check for updates" opens ?v=2.8.0
+const have = /^\d+\.\d+\.\d+$/.test(qs.get("v") || "") ? qs.get("v") : null;
+let latest = null;
+function newer(a, b) {                                   // is version a newer than b?
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; }
+  return false;
+}
+function showUpd() {
+  const bar = document.getElementById("updbar"), t = T[document.documentElement.lang] || T.en;
+  if (!have || !latest) return;
+  const isNew = newer(latest, have);
+  bar.textContent = (isNew ? t.upd_new : t.upd_ok).replace("{latest}", "v" + latest).replace("{have}", "v" + have);
+  bar.className = "updbar" + (isNew ? " new" : "");
+  bar.hidden = false;
+}
 function showDl() {                                  // total downloads of all releases, when GitHub answers
   const box = document.getElementById("dlcount");
   if (!dlTotal) return;
@@ -695,6 +739,7 @@ function apply(lang) {
     if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
   });
   document.getElementById("shot").src = "app-" + lang + ".png";
+  document.querySelectorAll("[data-faq]").forEach(function (a) { a.href = "faq/dot-underscore-files" + (lang === "fr" ? "-fr" : "") + ".html"; });
   const gl = lang === "fr" ? ".fr.md" : ".md";
   document.querySelectorAll("[data-g]").forEach(function (a) { a.href = "https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/" + a.dataset.g + gl; });
   const tv = document.getElementById("trailer-video"), tl = lang === "fr" ? "fr" : "en";   // trailer: French or English
@@ -703,13 +748,15 @@ function apply(lang) {
   }
   sel.value = lang;
   showDl();
+  showUpd();
   langButtons.forEach(b => b.classList.toggle("on", b.dataset.l === lang));
   try { localStorage.setItem("dotcleaner-lang", lang); } catch (e) {}
 }
 let saved = null;
 try { saved = localStorage.getItem("dotcleaner-lang"); } catch (e) {}
 const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
-apply(saved && T[saved] ? saved : (T[nav] ? nav : "en"));
+const ql = qs.get("lang");
+apply(ql && T[ql] ? ql : (saved && T[saved] ? saved : (T[nav] ? nav : "en")));
 sel.addEventListener("change", () => apply(sel.value));
 langButtons.forEach(b => b.addEventListener("click", () => apply(b.dataset.l)));
 
@@ -730,7 +777,13 @@ else document.getElementById("card-mac").classList.add("here");
 // Show the real latest version (falls back to the one written above)
 fetch("https://api.github.com/repos/Shadowix84/Dotcleaner-Multi-Software/releases/latest")
   .then(r => r.ok ? r.json() : null)
-  .then(j => { if (j && /^v?\d+\.\d+/.test(j.tag_name || "")) document.getElementById("ver").textContent = "v" + j.tag_name.replace(/^v/, ""); })
+  .then(j => {
+    if (j && /^v?\d+\.\d+/.test(j.tag_name || "")) {
+      latest = j.tag_name.replace(/^v/, "");
+      document.getElementById("ver").textContent = "v" + latest;
+      showUpd();
+    }
+  })
   .catch(() => {});
 
 fetch("https://api.github.com/repos/Shadowix84/Dotcleaner-Multi-Software/releases?per_page=100")

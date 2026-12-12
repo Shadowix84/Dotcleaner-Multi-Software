@@ -709,6 +709,17 @@ api_menu_icon() {
   return 0
 }
 
+# is_known_root PATH -> 0 if PATH is one of the card folders of a firmware we know
+is_known_root() {
+  _kr=${DOTCLEANER_KNOWN_ROOTS-$KNOWN_ROOTS}
+  if printf '%s\n' "$_kr" | tr ':' '\n' | grep -Fxq -- "$1"; then return 0; fi
+  case $1 in /media/SHARE|/media/SHARE_[0-9]*|/recalbox/share) return 0 ;; esac   # Knulli, Batocera, Recalbox
+  if [ -n "${HOME:-}" ]; then
+    case $1 in "$HOME/RetroPie/roms"|"$HOME/Emulation/roms"|"$HOME/retrodeck/roms") return 0 ;; esac
+  fi
+  return 1
+}
+
 console_mode() {
   ASSUME_YES=1 DRY_RUN=0 EJECT=0 MENU=0 QUIET=0
   C_BOLD='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_CYN='' C_OFF=''
@@ -761,6 +772,18 @@ console_mode() {
     fi
   done
   IFS=$_oifs; set +f
+
+  # A card found only because it has a games folder (firmware we do not know yet): the first
+  # run only lists what would go to dotcleaner.log; a second run cleans (dotcleaner.ok).
+  _preview=0
+  if [ "$_n" -gt 0 ] && [ -z "${DOTCLEANER_CONSOLE_ROOT+x}" ] && [ ! -f "${SCRIPT_DIR:-.}/dotcleaner.ok" ]; then
+    _oifs=$IFS; IFS=$_nl; set -f
+    for _r in $_roots; do
+      IFS=$_oifs
+      if ! is_known_root "$_r"; then _preview=1; fi
+    done
+    IFS=$_oifs; set +f
+  fi
 
   if [ "$_n" -le 1 ]; then cout "[1/4] ROM card"; else cout "[1/4] ROM cards: $_n"; fi
   if [ "$_n" -eq 0 ]; then
@@ -817,6 +840,21 @@ console_mode() {
       cout "[4/4] Done!"
       cout "      Already clean."
       notify_frontend "Dotcleaner: already clean, nothing to delete"
+      _rc=0
+    elif [ "$_preview" -eq 1 ]; then
+      cout "      new console: nothing deleted"
+      _oifs=$IFS; IFS=$_nl; set -f
+      for _r in $_roots; do
+        IFS=$_oifs
+        resolve_target "$_r"
+        list_items "$_root" >>"$_log" 2>/dev/null
+      done
+      IFS=$_oifs; set +f
+      : >"${SCRIPT_DIR:-.}/dotcleaner.ok" 2>/dev/null
+      cout "[4/4] Preview done"
+      cout "      The list is in the log."
+      cout "      Run it again to clean."
+      notify_frontend "Dotcleaner: new console, list saved in dotcleaner.log. Run again to clean."
       _rc=0
     else
       notify_frontend "Dotcleaner: cleaning $(n_items "$_total")..."

@@ -79,8 +79,8 @@ def main():
                     "-movflags", "+faststart", mp4 + ".tmp.mp4"], check=True)
     os.replace(mp4 + ".tmp.mp4", mp4)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(frames, "%04d.png"),
-                    "-vf", scale + ",split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none",
-                    "-loop", "0", gif + ".tmp.gif"], check=True)
+                    "-vf", scale + ",split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none",
+                    "-fps_mode", "cfr", "-r", str(FPS), "-loop", "0", gif + ".tmp.gif"], check=True)
     os.replace(gif + ".tmp.gif", gif)
     shutil.rmtree(work, ignore_errors=True)
     print("saved", mp4, gif)

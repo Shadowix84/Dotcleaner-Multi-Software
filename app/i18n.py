@@ -94,6 +94,7 @@ T = {
         "choose_first": "Choose a drive first.",
         "help": "Help",
         "quit": "Quit",
+        "update_btn": "Check for updates",
         "help_title": "How Dotcleaner works",
         "help_text": (
             "When you copy files from a Mac to an SD card or USB drive, macOS adds hidden files: "
@@ -179,6 +180,7 @@ T = {
         "choose_first": "Choisissez d'abord un lecteur.",
         "help": "Aide",
         "quit": "Quitter",
+        "update_btn": "Rechercher une mise à jour",
         "help_title": "Comment fonctionne Dotcleaner",
         "help_text": (
             "Quand on copie des fichiers d'un Mac vers une carte SD ou une clé USB, macOS ajoute des fichiers cachés : "
@@ -264,6 +266,7 @@ T = {
         "choose_first": "Elige primero una unidad.",
         "help": "Ayuda",
         "quit": "Salir",
+        "update_btn": "Buscar actualizaciones",
         "help_title": "Cómo funciona Dotcleaner",
         "help_text": (
             "Al copiar archivos de un Mac a una tarjeta SD o memoria USB, macOS añade archivos ocultos: "
@@ -349,6 +352,7 @@ T = {
         "choose_first": "请先选择一个磁盘。",
         "help": "帮助",
         "quit": "退出",
+        "update_btn": "检查更新",
         "help_title": "Dotcleaner 如何工作",
         "help_text": (
             "从 Mac 向 SD 卡或 U 盘复制文件时，macOS 会添加隐藏文件：每个文件都有一个“._”副本，"
@@ -434,6 +438,7 @@ T = {
         "choose_first": "पहले एक ड्राइव चुनें।",
         "help": "सहायता",
         "quit": "बंद करें",
+        "update_btn": "अपडेट जाँचें",
         "help_title": "Dotcleaner कैसे काम करता है",
         "help_text": (
             "जब आप Mac से SD कार्ड या USB ड्राइव पर फ़ाइलें कॉपी करते हैं, तो macOS छिपी हुई फ़ाइलें जोड़ देता है: "

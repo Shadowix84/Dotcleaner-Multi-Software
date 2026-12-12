@@ -70,6 +70,13 @@ launch() {   # launch SCENARIO LAUNCHER : run it like the console menu does, no 
   if [ "$rc" -eq 0 ]; then ok "$1: launcher exit 0"
   else bad "$1: launcher exit $rc"; sed 's/^/        /' "$W/out" | tail -n 15; fi
 }
+newfw() {    # newfw SCENARIO LAUNCHER CARD GAMES : unknown firmware -> 1st run only lists, 2nd run cleans
+  launch "$1" "$2"
+  if [ -f "$(dirname "$2")/dotcleaner.ok" ] && grep -q '\._' "$W/log" && [ -f "$3/$4/gba/._Pokemon.gba" ]; then
+    ok "$1: new firmware, 1st run deleted nothing, list in the log"
+  else bad "$1: new firmware, 1st run did not behave as a preview"; fi
+  launch "$1" "$2"
+}
 copy_launcher() { mkdir -p "$W/launcher" && cp "$C/Dotcleaner.sh" "$W/launcher/"; }
 
 cleanup
@@ -102,7 +109,7 @@ for s in $SCENARIOS; do
       done <"$W/parts"
       printf x >/media/BOOT/._kernel.img
       mkcard /media/GAMES1 roms; mkcard /media/GAMES2 roms; copy_launcher
-      launch "$s" "$W/launcher/Dotcleaner.sh"; check "$s" /media/GAMES1 roms; check "$s" /media/GAMES2 roms
+      newfw "$s" "$W/launcher/Dotcleaner.sh" /media/GAMES1 roms; check "$s" /media/GAMES1 roms; check "$s" /media/GAMES2 roms
       if [ -f /media/BOOT/._kernel.img ]; then ok "$s: boot partition (no games folder) left alone"
       else bad "$s: boot partition was touched"; fi ;;
     rocknix)  # ROCKNIX: second card in /storage/games-external, its roms shown at /storage/roms
@@ -131,7 +138,7 @@ for s in $SCENARIOS; do
     deck)     # Steam Deck + EmuDeck: SD card in /run/media/deck/SDCARD, games in Emulation/roms
       mkdir -p /run/media/deck/SDCARD; mount "$(newimg d1)" /run/media/deck/SDCARD
       mkcard /run/media/deck/SDCARD Emulation/roms; copy_launcher
-      launch "$s" "$W/launcher/Dotcleaner.sh"; check "$s" /run/media/deck/SDCARD Emulation/roms ;;
+      newfw "$s" "$W/launcher/Dotcleaner.sh" /run/media/deck/SDCARD Emulation/roms; check "$s" /run/media/deck/SDCARD Emulation/roms ;;
     *) bad "unknown scenario: $s" ;;
   esac
   cleanup
