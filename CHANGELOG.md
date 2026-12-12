@@ -2,7 +2,7 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
-## [Unreleased]
+## [2.6.1] — 2026-12-12 — Trailer, help and checks
 
 ### Project
 - A 35-second **trailer** (English and French) on the website and in both READMEs.

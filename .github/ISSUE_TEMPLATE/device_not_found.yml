@@ -46,7 +46,7 @@ body:
     id: version
     attributes:
       label: Dotcleaner version
-      placeholder: "2.6.0"
+      placeholder: "2.6.1"
     validations:
       required: true
   - type: textarea
