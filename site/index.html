@@ -79,6 +79,10 @@
 
   /* sections */
   section { padding: 72px 0; }
+  .trailer { text-align: center; }
+  .trailer video { width: 100%; max-width: 900px; border-radius: 18px; box-shadow: var(--shadow); border: 1px solid var(--line);
+                   background: #0b1220; display: block; margin: 0 auto; }
+  .trailer p.lead { margin-left: auto; margin-right: auto; }
   section.alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
   section h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.2; }
@@ -227,6 +231,14 @@
     </div>
   </div>
 </div>
+
+<section class="trailer" id="trailer">
+  <div class="wrap">
+    <h2 data-t="trailer_title"></h2>
+    <p class="lead" data-t="trailer_lead"></p>
+    <video id="trailer-video" controls preload="none" playsinline poster="trailer-poster-en.jpg" src="trailer-en.mp4"></video>
+  </div>
+</section>
 
 <section class="alt" id="problem">
   <div class="wrap">
@@ -433,6 +445,7 @@ const T = {
     pf_console_t: "Consoles", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Clean the card without a computer.",
     shell_cmd: "Prefer the terminal? Install the shell version in one line, then type dotcleaner:",
     copy: "Copy", copied: "Copied!", all_versions: "All versions and checksums",
+    trailer_title: "See it in 35 seconds", trailer_lead: "The trailer: the problem, the app, the console.",
     faq_title: "Questions",
     q1: "Why do ghost games come back?", a1: "macOS adds them again every time it writes to the card. Run Dotcleaner after copying new games — on the console it takes a few seconds.",
     q2: "My computer says the app can't be opened", a2: "The app is free and not signed with a paid certificate, so you are warned once. <b>macOS:</b> System Settings → Privacy & Security → Open Anyway. <b>Windows:</b> More info → Run anyway.",
@@ -477,6 +490,7 @@ const T = {
     pf_console_t: "Consoles", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Nettoyez la carte sans ordinateur.",
     shell_cmd: "Vous préférez le terminal ? Installez la version shell en une ligne, puis tapez dotcleaner :",
     copy: "Copier", copied: "Copié !", all_versions: "Toutes les versions et sommes de contrôle",
+    trailer_title: "Voyez-le en 35 secondes", trailer_lead: "Le trailer : le problème, l'appli, la console.",
     faq_title: "Questions",
     q1: "Pourquoi les jeux fantômes reviennent-ils ?", a1: "macOS les rajoute à chaque fois qu'il écrit sur la carte. Lancez Dotcleaner après avoir copié de nouveaux jeux — sur la console, ça prend quelques secondes.",
     q2: "Mon ordinateur dit que l'application ne peut pas être ouverte", a2: "L'application est gratuite et n'est pas signée avec un certificat payant : un avertissement s'affiche une fois. <b>macOS :</b> Réglages système → Confidentialité et sécurité → Ouvrir quand même. <b>Windows :</b> Informations complémentaires → Exécuter quand même.",
@@ -521,6 +535,7 @@ const T = {
     pf_console_t: "Consolas", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Limpia la tarjeta sin ordenador.",
     shell_cmd: "¿Prefieres el terminal? Instala la versión shell en una línea y escribe dotcleaner:",
     copy: "Copiar", copied: "¡Copiado!", all_versions: "Todas las versiones y sumas de comprobación",
+    trailer_title: "Míralo en 35 segundos", trailer_lead: "El tráiler: el problema, la app, la consola.",
     faq_title: "Preguntas",
     q1: "¿Por qué vuelven los juegos fantasma?", a1: "macOS los vuelve a crear cada vez que escribe en la tarjeta. Usa Dotcleaner después de copiar juegos nuevos — en la consola tarda unos segundos.",
     q2: "Mi ordenador dice que la app no se puede abrir", a2: "La app es gratuita y no está firmada con un certificado de pago, así que verás un aviso una vez. <b>macOS:</b> Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente. <b>Windows:</b> Más información → Ejecutar de todas formas.",
@@ -565,6 +580,7 @@ const T = {
     pf_console_t: "掌机", pf_console: "ArkOS、Knulli、ROCKNIX、Onion…… 无需电脑即可清理存储卡。",
     shell_cmd: "更喜欢终端？一行命令安装命令行版本，然后输入 dotcleaner：",
     copy: "复制", copied: "已复制！", all_versions: "所有版本和校验值",
+    trailer_title: "35 秒看懂", trailer_lead: "预告片：问题、应用、掌机。",
     faq_title: "常见问题",
     q1: "为什么幽灵游戏又出现了？", a1: "macOS 每次写入存储卡都会重新生成它们。复制新游戏后运行一次 Dotcleaner 即可——在掌机上只需几秒钟。",
     q2: "电脑提示无法打开应用", a2: "本应用免费，未使用付费证书签名，所以首次会有提示。<b>macOS：</b>系统设置 → 隐私与安全性 → 仍要打开。<b>Windows：</b>更多信息 → 仍要运行。",
@@ -609,6 +625,7 @@ const T = {
     pf_console_t: "कंसोल", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… कंप्यूटर के बिना कार्ड साफ़ करें।",
     shell_cmd: "टर्मिनल पसंद है? शेल संस्करण एक लाइन में इंस्टॉल करें, फिर dotcleaner टाइप करें:",
     copy: "कॉपी करें", copied: "कॉपी हो गया!", all_versions: "सभी संस्करण और चेकसम",
+    trailer_title: "35 सेकंड में देखें", trailer_lead: "ट्रेलर: समस्या, ऐप, कंसोल।",
     faq_title: "सवाल",
     q1: "नकली गेम फिर क्यों आ जाते हैं?", a1: "macOS हर बार कार्ड पर लिखते समय इन्हें फिर बना देता है। नए गेम कॉपी करने के बाद Dotcleaner चलाएँ — कंसोल पर इसमें कुछ ही सेकंड लगते हैं।",
     q2: "मेरा कंप्यूटर कहता है कि ऐप नहीं खुल सकता", a2: "ऐप मुफ़्त है और किसी पेड सर्टिफ़िकेट से साइन नहीं है, इसलिए एक बार चेतावनी दिखती है। <b>macOS:</b> System Settings → Privacy & Security → Open Anyway। <b>Windows:</b> More info → Run anyway।",
@@ -631,6 +648,10 @@ function apply(lang) {
     if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
   });
   document.getElementById("shot").src = "app-" + lang + ".png";
+  const tv = document.getElementById("trailer-video"), tl = lang === "fr" ? "fr" : "en";   // trailer: French or English
+  if (!tv.getAttribute("src").includes("-" + tl + ".")) {
+    tv.poster = "trailer-poster-" + tl + ".jpg"; tv.src = "trailer-" + tl + ".mp4";
+  }
   sel.value = lang;
   langButtons.forEach(b => b.classList.toggle("on", b.dataset.l === lang));
   try { localStorage.setItem("dotcleaner-lang", lang); } catch (e) {}
