@@ -298,6 +298,18 @@ run_cards() {
 both_clean() { junk_gone "$SD1" && keep_list "$SD1" && junk_gone "$SD2" && keep_list "$SD2"; }
 
 make_card "$SD1"; make_card "$SD2"; : >"$MNT"
+# A card of a firmware we do not know: the 1st run only lists, the 2nd run cleans
+: >"$MNT"; printf '%s %s ext4\n' /dev/x "$MD/NEWFW" >"$MNT"; mkdir -p "$MD/NEWFW"; make_card "$MD/NEWFW"
+rm -f "$TMP/launcher/dotcleaner.ok"
+DOTCLEANER_KNOWN_ROOTS="$TMP/none" DOTCLEANER_MOUNTS="$MNT" DOTCLEANER_NO_TTY=1 DOTCLEANER_LOG="$TMP/console.log" \
+  NO_COLOR=1 $SHELL_CMD "$LAUNCHER" </dev/null >"$OUT" 2>&1; RC=$?
+check "new firmware: 1st run deletes nothing" eval 'rc_is 0 && ! junk_gone "$MD/NEWFW" && [ -f "$TMP/launcher/dotcleaner.ok" ] && grep -q "\._" "$TMP/console.log"'
+DOTCLEANER_KNOWN_ROOTS="$TMP/none" DOTCLEANER_MOUNTS="$MNT" DOTCLEANER_NO_TTY=1 DOTCLEANER_LOG="$TMP/console.log" \
+  NO_COLOR=1 $SHELL_CMD "$LAUNCHER" </dev/null >"$OUT" 2>&1; RC=$?
+check "new firmware: 2nd run cleans" eval 'rc_is 0 && junk_gone "$MD/NEWFW" && keep_list "$MD/NEWFW"'
+rm -rf "$MD/NEWFW"; : >"$MNT"
+: >"$TMP/launcher/dotcleaner.ok"            # the next tests use temporary card folders: no preview
+
 run_cards "$SD1:$SD2"
 check "two SD cards (ArkOS /roms + /roms2): both cleaned" eval 'rc_is 0 && both_clean && out_has "ROM cards: 2" && out_has "24 items deleted"'
 check "two SD cards: log fits 40 columns" eval '[ "$(grep -v "^      /" "$TMP/console.log" | awk "length > 40" | wc -l)" -eq 0 ]'

@@ -19,8 +19,8 @@ import tempfile
 import threading
 import time
 
-from PySide6.QtCore import QObject, QSettings, QLocale, QStandardPaths, QTimer, Qt, Signal
-from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
+from PySide6.QtCore import QObject, QSettings, QLocale, QStandardPaths, QTimer, QUrl, Qt, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame,
                                QHBoxLayout, QLabel, QMessageBox, QProgressBar,
                                QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon,
@@ -31,6 +31,7 @@ import dotcleaner_core as core                                          # noqa: 
 from i18n import LANGUAGES, T, UNITS, items as items_text, tr          # noqa: E402
 
 REPO_URL = "https://github.com/Shadowix84/Dotcleaner-Multi-Software"
+SITE_URL = "https://shadowix84.github.io/Dotcleaner-Multi-Software/"
 CATEGORIES = ("appledouble", "ds_store", "system", "windows")
 
 LIGHT = dict(bg="#f2f5fb", card="#ffffff", line="#e1e7f1", text="#15203a", muted="#66748f",
@@ -998,7 +999,11 @@ class MainWindow(QWidget):
                                                                           Qt.SmoothTransformation))
         box.setText(f"<b>{self.t('help_title')}</b>")
         box.setInformativeText(self.t("help_text") + f"\n\n{REPO_URL}")
+        upd = box.addButton(self.t("update_btn"), QMessageBox.ActionRole)
+        box.addButton(QMessageBox.Close)
         box.exec()
+        if box.clickedButton() is upd:       # the site compares ?v= with the latest release
+            QDesktopServices.openUrl(QUrl(f"{SITE_URL}?v={core.VERSION}&lang={self.lang}#download"))
 
 
 # ------------------------------------------------------------ app setup --
