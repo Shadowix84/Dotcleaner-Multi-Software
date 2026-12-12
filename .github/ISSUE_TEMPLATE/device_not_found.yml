@@ -1,0 +1,66 @@
+name: 🎮 My console, card or system is not recognized
+description: The launcher or the app does not find my SD card(s), or does not start on my device
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Every report like this makes Dotcleaner work on more devices — in English or in French.
+        Nothing is deleted by this report: please do not post personal files or paths you want to keep private.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What does not work?
+      options:
+        - The console launcher does not appear in the menu
+        - The launcher starts but does not find my SD card (or finds only one of two)
+        - The launcher finds my card but cleans nothing
+        - The app (.dmg / .exe / Linux) does not start
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Console or computer
+      placeholder: e.g. Anbernic RG35XX H, Miyoo Mini Plus, Steam Deck, Surface Pro X
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware / operating system and version
+      placeholder: e.g. muOS 2410, Knulli, MinUI, spruceOS, Windows 11 ARM, macOS 12
+    validations:
+      required: true
+  - type: dropdown
+    id: cards
+    attributes:
+      label: SD cards
+      options:
+        - One card
+        - Two cards (SD1 + SD2)
+        - One card split in 2 partitions
+        - USB drive
+  - type: input
+    id: version
+    attributes:
+      label: Dotcleaner version
+      placeholder: "2.6.0"
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: Where are your games?
+      description: |
+        The folder that holds your game folders, e.g. `/roms`, `/userdata/roms`, `/mnt/SDCARD/Roms`.
+        On the console you can paste the result of `mount | grep -E "roms|SDCARD|mmc|userdata"`.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or message
+      description: The content of `dotcleaner.log` (next to the launcher), or the error shown by the app.
+      render: text
