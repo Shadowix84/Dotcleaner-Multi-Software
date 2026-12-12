@@ -18,7 +18,7 @@ Fini les jeux fantômes. Vos jeux, sauvegardes et BIOS ne sont jamais touchés.
 🌐 [Site web](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇬🇧 [English version](README.md)
 
 <img src="docs/app-fr.png" alt="L'application Dotcleaner après l'analyse d'une carte" width="380">
-<img src="docs/app-dark-en.png" alt="Le même écran en thème sombre" width="380">
+<img src="docs/app-dark-fr.png" alt="Le même écran en thème sombre" width="380">
 
 
 
@@ -111,9 +111,6 @@ Nettoyez la carte **sans ordinateur**, depuis le menu de la console — pas beso
    | **TrimUI** d'origine, CrossMix-OS | le dossier `TrimUI/Apps/Dotcleaner` → `Apps/` | dépend de la carte |
    | **Onion**, spruceOS (Miyoo Mini, A30) | le dossier `Onion/App/Dotcleaner` → `App/` | dépend de la carte |
    | Recalbox, RetroPie, Lakka, autres | `dotcleaner.sh` n'importe où, puis en SSH : `sh dotcleaner.sh --console` | dépend de la carte |
-
-   **Envie de regarder d'abord ?** Copiez aussi `Dotcleaner-Preview.sh` (ArkOS, Knulli, Batocera, ROCKNIX…, à côté de `Dotcleaner.sh`) :
-   il compte les fichiers parasites et **ne supprime rien**. La liste complète est dans `dotcleaner.log` ; sur Knulli, seuls une notification et le journal l'indiquent.
 
    ¹ `<appareil>` est le dossier déjà présent dans `Tools` : `tg5040` (TrimUI Smart Pro, Brick),
    `miyoomini`, `my282` (Miyoo A30), `rg35xxplus`…

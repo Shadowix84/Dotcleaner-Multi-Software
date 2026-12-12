@@ -112,9 +112,6 @@ Clean the card **without a computer**, from the console's menu — no keyboard n
    | **Onion**, spruceOS (Miyoo Mini, A30) | the `Onion/App/Dotcleaner` folder → `App/` | depends on the card |
    | Recalbox, RetroPie, Lakka, others | `dotcleaner.sh` anywhere, then over SSH: `sh dotcleaner.sh --console` | depends on the card |
 
-   **Want to look first?** Also copy `Dotcleaner-Preview.sh` (ArkOS, Knulli, Batocera, ROCKNIX…, next to `Dotcleaner.sh`):
-   it counts the junk and **deletes nothing**. The full list is in `dotcleaner.log`; on Knulli only a notification and the log show it.
-
    ¹ `<device>` is the folder already in `Tools`: `tg5040` (TrimUI Smart Pro, Brick), `miyoomini`,
    `my282` (Miyoo A30), `rg35xxplus`…
 
