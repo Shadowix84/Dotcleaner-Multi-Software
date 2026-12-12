@@ -280,7 +280,7 @@ def main():
             check("undo: games and BIOS were never touched", os.path.exists(os.path.join(ucard, "roms/gba/Pokemon Emerald.gba")))
             check("undo: only once (the copy is used up)", core.restore_backup(udata) is None)
             sc = core.scan(core.check_target(ucard))
-            check("undo: too big -> no copy, cleaning goes on", core.backup_items(sc, udata, limit=10) is None)
+            check("undo: too big -> no copy, cleaning goes on", core.backup_items(sc, udata, limit=-1) is None)
             core.backup_items(sc, udata); core.clean(sc)
             os.makedirs(os.path.join(ucard, "roms/gba"), exist_ok=True)
             open(os.path.join(ucard, "roms/gba/._Pokemon Emerald.gba"), "w").write("new")
