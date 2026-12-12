@@ -227,6 +227,35 @@ def main():
             tops = [w.item_list.topLevelItem(i) for i in range(w.item_list.topLevelItemCount())]
             check("list is grouped by folder", len(tops) >= 2 and all(t.childCount() >= 1 for t in tops))
             check("grouped list has every item", sum(t.childCount() for t in tops) == len(w.last_scan.items))
+            # --- report of the last cleaning --------------------------------------------
+            check("a report of the last cleaning was saved", os.path.exists(w.report_path()))
+            rep_text = open(w.report_path(), encoding="utf-8").read()
+            check("report: header, counts and the deleted files",
+                  "Dotcleaner " in rep_text and "Deleted:" in rep_text and "(automatic)" in rep_text
+                  and "._Pokemon Emerald.gba" in rep_text and "bios/gba_bios.bin" not in rep_text)
+            dest = os.path.join(tmp, "my-report.txt")
+            check("report can be exported", w.export_report(dest) and open(dest, encoding="utf-8").read() == rep_text)
+            # --- drag and drop of a folder ----------------------------------------------
+            from PySide6.QtCore import QMimeData, QUrl
+            drop_dir = os.path.join(tmp, "dropped folder"); os.makedirs(drop_dir)
+            class Ev:
+                def __init__(self, md): self._md = md; self.ok = False
+                def mimeData(self): return self._md
+                def acceptProposedAction(self): self.ok = True
+            md = QMimeData(); md.setUrls([QUrl.fromLocalFile(drop_dir)])
+            ev = Ev(md); w.dropEvent(ev)
+            check("dropping a folder selects it", ev.ok and w.selected_path() == os.path.realpath(drop_dir))
+            md2 = QMimeData(); md2.setUrls([QUrl.fromLocalFile(os.path.join(drop_dir, "file.txt"))])
+            ev2 = Ev(md2); w.dropEvent(ev2)
+            check("dropping a file (not a folder) does nothing", not ev2.ok)
+            # --- reminder after a big copy ----------------------------------------------
+            st = {}; M = 1024 * 1024
+            seq = [100 * M, 100 * M, 160 * M, 230 * M, 230 * M, 230 * M, 230 * M]
+            res_ = [gui.remind_step(st, u) for u in seq]
+            check("reminder fires once, after the copy stops", res_ == [False, False, False, False, False, True, False])
+            st2 = {}
+            small = [gui.remind_step(st2, u) for u in (100 * M, 101 * M, 101 * M, 101 * M, 101 * M)]
+            check("a small write does not remind", not any(small))
         finally:
             core.list_drives = real_list
             QMessageBox.exec = real_exec

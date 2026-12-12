@@ -373,6 +373,20 @@
   </div>
 </section>
 
+<section id="tech">
+  <div class="wrap">
+    <p class="kicker" data-t="tech_kicker"></p>
+    <h2 data-t="tech_title"></h2>
+    <p class="lead" data-t="tech_lead"></p>
+    <div class="grid g4">
+      <div class="card"><div class="ico">📋</div><h3 data-t="tech1t"></h3><p data-t="tech1"></p></div>
+      <div class="card"><div class="ico">🚧</div><h3 data-t="tech2t"></h3><p data-t="tech2"></p></div>
+      <div class="card"><div class="ico">🧪</div><h3 data-t="tech3t"></h3><p data-t="tech3"></p></div>
+      <div class="card"><div class="ico">📖</div><h3 data-t="tech4t"></h3><p data-t="tech4"></p></div>
+    </div>
+  </div>
+</section>
+
 <section class="alt" id="faq">
   <div class="wrap">
     <p class="kicker">FAQ</p>
@@ -454,6 +468,7 @@ const T = {
     q5: "Something went wrong", a5: "Open dotcleaner.log next to the launcher and attach it to a report on GitHub.",
     q6: "The app does not start", a6: "<b>Mac:</b> macOS 11 or later is needed. <b>Windows:</b> use the .exe (the ARM64 one for Snapdragon PCs). <b>Linux:</b> run <code>chmod +x</code> on the file first; it works from Ubuntu 20.04 and Debian 10. On an older system the shell version works everywhere.",
     dl_count: "downloads",
+    tech_kicker: "Under the hood", tech_title: "How it stays safe", tech_lead: "Short and checkable: the rules are public and tested.", tech1t: "A fixed list", tech1: "Only the names in the list above are ever deleted. There is no pattern a game could match by accident.", tech2t: "Hard limits", tech2: "Links are never followed, other drives are never entered, system and home folders are refused. Mac-formatted drives only lose ._ and .DS_Store.", tech3t: "Tested file by file", tech3: "About 220,000 paths are listed before and after each test and compared with an independent referee. Ten deliberate bugs must be caught too.", tech4t: "Open source", tech4: "Everything is on GitHub under the MIT license, and every download comes with a checksum.",
     lang_title: "Speaks your language", lang_lead: "The app and this site exist in 5 languages. The console screen stays in simple English so it works on every firmware.",
     license: "MIT License", report: "Report a problem", changelog: "Changelog",
   },
@@ -501,6 +516,7 @@ const T = {
     q5: "Quelque chose ne marche pas", a5: "Ouvrez dotcleaner.log à côté du lanceur et joignez-le à un signalement sur GitHub.",
     q6: "L'application ne démarre pas", a6: "<b>Mac :</b> il faut macOS 11 ou plus récent. <b>Windows :</b> utilisez le .exe (celui ARM64 pour les PC Snapdragon). <b>Linux :</b> faites d'abord <code>chmod +x</code> sur le fichier ; il marche à partir d'Ubuntu 20.04 et Debian 10. Sur un système plus ancien, la version shell marche partout.",
     dl_count: "téléchargements",
+    tech_kicker: "Sous le capot", tech_title: "Comment il reste sûr", tech_lead: "Court et vérifiable : les règles sont publiques et testées.", tech1t: "Une liste fixe", tech1: "Seuls les noms de la liste ci-dessus sont supprimés. Aucun motif ne peut correspondre à un jeu par accident.", tech2t: "Limites strictes", tech2: "Les liens ne sont jamais suivis, les autres lecteurs jamais explorés, les dossiers système et personnels refusés. Un disque formaté Mac ne perd que ._ et .DS_Store.", tech3t: "Testé fichier par fichier", tech3: "Environ 220 000 chemins sont listés avant et après chaque test, puis comparés à un arbitre indépendant. Dix bugs volontaires doivent aussi être détectés.", tech4t: "Code ouvert", tech4: "Tout est sur GitHub sous licence MIT, et chaque téléchargement a une somme de contrôle.",
     lang_title: "Parle votre langue", lang_lead: "L'application et ce site existent en 5 langues. L'écran de la console reste en anglais simple pour fonctionner sur tous les firmwares.",
     license: "Licence MIT", report: "Signaler un problème", changelog: "Nouveautés",
   },
@@ -548,6 +564,7 @@ const T = {
     q5: "Algo ha fallado", a5: "Abre dotcleaner.log junto al lanzador y adjúntalo a un informe en GitHub.",
     q6: "La app no se inicia", a6: "<b>Mac:</b> hace falta macOS 11 o posterior. <b>Windows:</b> usa el .exe (el ARM64 para PC Snapdragon). <b>Linux:</b> ejecuta antes <code>chmod +x</code> sobre el archivo; funciona desde Ubuntu 20.04 y Debian 10. En un sistema más antiguo, la versión shell funciona en todas partes.",
     dl_count: "descargas",
+    tech_kicker: "Por dentro", tech_title: "Cómo se mantiene seguro", tech_lead: "Breve y comprobable: las reglas son públicas y están probadas.", tech1t: "Una lista fija", tech1: "Solo se eliminan los nombres de la lista de arriba. Ningún patrón puede coincidir con un juego por accidente.", tech2t: "Límites estrictos", tech2: "Nunca sigue enlaces, nunca entra en otras unidades y rechaza las carpetas del sistema y personales. Una unidad con formato de Mac solo pierde ._ y .DS_Store.", tech3t: "Probado archivo por archivo", tech3: "Unos 220 000 rutas se listan antes y después de cada prueba y se comparan con un árbitro independiente. También deben detectarse diez errores introducidos a propósito.", tech4t: "Código abierto", tech4: "Todo está en GitHub con licencia MIT, y cada descarga incluye una suma de comprobación.",
     lang_title: "Habla tu idioma", lang_lead: "La app y este sitio existen en 5 idiomas. La pantalla de la consola se queda en inglés sencillo para funcionar en todos los firmwares.",
     license: "Licencia MIT", report: "Informar de un problema", changelog: "Novedades",
   },
@@ -595,6 +612,7 @@ const T = {
     q5: "出现了问题", a5: "打开启动器旁的 dotcleaner.log，附在 GitHub 的问题报告中。",
     q6: "应用无法启动", a6: "<b>Mac：</b>需要 macOS 11 或更高版本。<b>Windows：</b>使用 .exe（骁龙 ARM 电脑用 ARM64 版）。<b>Linux：</b>先对文件执行 <code>chmod +x</code>；支持 Ubuntu 20.04 和 Debian 10 及更新版本。更旧的系统可使用在任何地方都能运行的 shell 版本。",
     dl_count: "次下载",
+    tech_kicker: "工作原理", tech_title: "它如何保持安全", tech_lead: "简短且可验证：规则公开并经过测试。", tech1t: "固定名单", tech1: "只会删除上方名单中的名称，不存在可能误匹配游戏的通配规则。", tech2t: "严格限制", tech2: "从不跟随链接，从不进入其他磁盘，并拒绝系统和个人文件夹。Mac 格式的磁盘只会删除 ._ 和 .DS_Store。", tech3t: "逐文件测试", tech3: "每次测试前后都会列出约 22 万个路径，并与独立的裁判程序比对；十个故意植入的错误也必须被发现。", tech4t: "开源", tech4: "全部代码在 GitHub 上以 MIT 许可证公开，每个下载文件都附带校验值。",
     lang_title: "支持你的语言", lang_lead: "应用和本网站提供 5 种语言。掌机界面使用简单英文，以便在所有固件上正常显示。",
     license: "MIT 许可证", report: "报告问题", changelog: "更新日志",
   },
@@ -642,6 +660,7 @@ const T = {
     q5: "कुछ गड़बड़ हो गई", a5: "लॉन्चर के पास dotcleaner.log खोलें और उसे GitHub पर रिपोर्ट के साथ जोड़ें।",
     q6: "ऐप शुरू नहीं हो रहा", a6: "<b>Mac:</b> macOS 11 या नया चाहिए। <b>Windows:</b> .exe इस्तेमाल करें (Snapdragon PC के लिए ARM64 वाला)। <b>Linux:</b> पहले फ़ाइल पर <code>chmod +x</code> चलाएँ; यह Ubuntu 20.04 और Debian 10 से चलता है। पुराने सिस्टम पर shell वर्ज़न हर जगह चलता है।",
     dl_count: "डाउनलोड",
+    tech_kicker: "अंदर की बात", tech_title: "यह सुरक्षित कैसे रहता है", tech_lead: "छोटा और जाँचने लायक: नियम सार्वजनिक हैं और टेस्ट किए गए हैं।", tech1t: "तय सूची", tech1: "सिर्फ़ ऊपर की सूची वाले नाम ही हटते हैं। ऐसा कोई पैटर्न नहीं जो गलती से किसी गेम से मेल खा जाए।", tech2t: "कड़ी सीमाएँ", tech2: "लिंक कभी फ़ॉलो नहीं होते, दूसरे ड्राइव में कभी नहीं जाता, सिस्टम और होम फ़ोल्डर मना हैं। Mac-फ़ॉर्मैट ड्राइव से सिर्फ़ ._ और .DS_Store हटते हैं।", tech3t: "फ़ाइल-दर-फ़ाइल टेस्ट", tech3: "हर टेस्ट से पहले और बाद में लगभग 2,20,000 पाथ सूचीबद्ध होकर एक स्वतंत्र रेफ़री से मिलाए जाते हैं। जानबूझकर डाले गए दस बग भी पकड़े जाने चाहिए।", tech4t: "ओपन सोर्स", tech4: "सब कुछ GitHub पर MIT लाइसेंस के साथ है, और हर डाउनलोड के साथ चेकसम मिलता है।",
     lang_title: "आपकी भाषा में", lang_lead: "ऐप और यह साइट 5 भाषाओं में हैं। कंसोल स्क्रीन सरल अंग्रेज़ी में रहती है ताकि हर फ़र्मवेयर पर चले।",
     license: "MIT लाइसेंस", report: "समस्या बताएँ", changelog: "बदलाव",
   },

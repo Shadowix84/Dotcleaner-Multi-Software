@@ -17,7 +17,8 @@ No more ghost games. Your games, saves and BIOS are never touched.
 
 🌐 [Website](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇫🇷 [Version française](README.fr.md)
 
-<img src="docs/app-en.png" alt="The Dotcleaner app after scanning a card" width="520">
+<img src="docs/app-en.png" alt="The Dotcleaner app after scanning a card" width="380">
+<img src="docs/app-dark-en.png" alt="The same screen in the dark theme" width="380">
 
 
 
@@ -74,7 +75,9 @@ All three use the same cleaning rules and the same four steps:
    With **Eject when done** ticked, you can unplug the card right away.
    Optional: **Clean new drives automatically** cleans every drive you plug in while the app is open, without asking
    (off at every start; drives already plugged in are left alone, and nothing is deleted if the drive's Trash holds files).
-   The **History** button lists the last cleanings, and the list of files to delete is grouped by folder.
+   The **History** button lists the last cleanings (and saves the last report of deleted files as a text file); the list of files
+   to delete is grouped by folder. **Remind me to clean after a big copy** (off by default) sends a reminder when a large copy to a drive has finished.
+   You can also drop a folder on the window to select it.
 
 > [!NOTE]
 > **First launch.** The app is free and not signed with a paid Apple / Microsoft certificate, so your
@@ -106,6 +109,9 @@ Clean the card **without a computer**, from the console's menu — no keyboard n
    | **TrimUI** stock OS, CrossMix-OS | the `TrimUI/Apps/Dotcleaner` folder → `Apps/` | depends on the card |
    | **Onion**, spruceOS (Miyoo Mini, A30) | the `Onion/App/Dotcleaner` folder → `App/` | depends on the card |
    | Recalbox, RetroPie, Lakka, others | `dotcleaner.sh` anywhere, then over SSH: `sh dotcleaner.sh --console` | depends on the card |
+
+   **Want to look first?** Also copy `Dotcleaner-Preview.sh` (ArkOS, Knulli, Batocera, ROCKNIX…, next to `Dotcleaner.sh`):
+   it counts the junk and **deletes nothing**. The full list is in `dotcleaner.log`; on Knulli only a notification and the log show it.
 
    ¹ `<device>` is the folder already in `Tools`: `tg5040` (TrimUI Smart Pro, Brick), `miyoomini`,
    `my282` (Miyoo A30), `rg35xxplus`…

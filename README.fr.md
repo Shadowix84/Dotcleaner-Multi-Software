@@ -17,7 +17,8 @@ Fini les jeux fantômes. Vos jeux, sauvegardes et BIOS ne sont jamais touchés.
 
 🌐 [Site web](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇬🇧 [English version](README.md)
 
-<img src="docs/app-fr.png" alt="L'application Dotcleaner après l'analyse d'une carte" width="520">
+<img src="docs/app-fr.png" alt="L'application Dotcleaner après l'analyse d'une carte" width="380">
+<img src="docs/app-dark-en.png" alt="Le même écran en thème sombre" width="380">
 
 
 
@@ -74,7 +75,9 @@ Les trois utilisent les mêmes règles de nettoyage et les mêmes quatre étapes
    Avec **Éjecter à la fin** coché, vous pouvez retirer la carte tout de suite.
    En option : **Nettoyer automatiquement les nouveaux lecteurs** nettoie chaque lecteur branché pendant que l'app est ouverte, sans demander
    (désactivé à chaque démarrage ; les lecteurs déjà branchés ne sont pas touchés, et rien n'est supprimé si la corbeille du lecteur contient des fichiers).
-   Le bouton **Historique** liste les derniers nettoyages, et la liste des fichiers à supprimer est groupée par dossier.
+   Le bouton **Historique** liste les derniers nettoyages (et enregistre le dernier rapport des fichiers supprimés en fichier texte) ; la liste des fichiers
+   à supprimer est groupée par dossier. **Me rappeler de nettoyer après une grosse copie** (désactivé par défaut) envoie un rappel quand une grosse copie vers un lecteur est terminée.
+   Vous pouvez aussi déposer un dossier sur la fenêtre pour le sélectionner.
 
 > [!NOTE]
 > **Premier lancement.** L'application est gratuite et n'est pas signée avec un certificat Apple /
@@ -106,6 +109,9 @@ Nettoyez la carte **sans ordinateur**, depuis le menu de la console — pas beso
    | **TrimUI** d'origine, CrossMix-OS | le dossier `TrimUI/Apps/Dotcleaner` → `Apps/` | dépend de la carte |
    | **Onion**, spruceOS (Miyoo Mini, A30) | le dossier `Onion/App/Dotcleaner` → `App/` | dépend de la carte |
    | Recalbox, RetroPie, Lakka, autres | `dotcleaner.sh` n'importe où, puis en SSH : `sh dotcleaner.sh --console` | dépend de la carte |
+
+   **Envie de regarder d'abord ?** Copiez aussi `Dotcleaner-Preview.sh` (ArkOS, Knulli, Batocera, ROCKNIX…, à côté de `Dotcleaner.sh`) :
+   il compte les fichiers parasites et **ne supprime rien**. La liste complète est dans `dotcleaner.log` ; sur Knulli, seuls une notification et le journal l'indiquent.
 
    ¹ `<appareil>` est le dossier déjà présent dans `Tools` : `tg5040` (TrimUI Smart Pro, Brick),
    `miyoomini`, `my282` (Miyoo A30), `rg35xxplus`…

@@ -91,7 +91,7 @@ def static_checks():
     record(sec, f"website version placeholder = VERSION ({v_sh})", bool(m) and m.group(1) == v_sh, m.group(1) if m else "missing")
     demo = open(os.path.join(ROOT, "docs", "demo.svg"), encoding="utf-8").read()
     record(sec, f"docs/demo.svg shows VERSION ({v_sh})", f"dotcleaner {v_sh}<" in demo)
-    for launcher in ["console/Dotcleaner.sh", "console/Onion/App/Dotcleaner/launch.sh"]:
+    for launcher in ["console/Dotcleaner.sh", "console/Dotcleaner-Preview.sh", "console/Onion/App/Dotcleaner/launch.sh"]:
         expected = sh.replace("\nCONSOLE_LAUNCHER=0\n", "\nCONSOLE_LAUNCHER=1\n")
         got = open(os.path.join(ROOT, launcher), encoding="ascii").read()
         record(sec, f"{launcher} = dotcleaner.sh in console mode", got == expected)

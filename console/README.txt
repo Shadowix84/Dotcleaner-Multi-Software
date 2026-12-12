@@ -6,6 +6,7 @@ right on the console. Your games, saves and BIOS are never touched.
 
 WHAT IS IN THIS ZIP
   Dotcleaner.sh       the launcher (ArkOS, Knulli, Batocera, ROCKNIX...)
+  Dotcleaner-Preview.sh  optional: shows what is there, deletes NOTHING
   icons/              its icon for the menu
   Onion/              the same launcher as an app: Onion, spruceOS
   TrimUI/             ... as an app: TrimUI stock OS, CrossMix-OS
@@ -64,6 +65,7 @@ jamais touches.
 
 CONTENU DU ZIP
   Dotcleaner.sh       le lanceur (ArkOS, Knulli, Batocera, ROCKNIX...)
+  Dotcleaner-Preview.sh  facultatif : montre ce qu'il y a, ne supprime RIEN
   icons/              son icone pour le menu
   Onion/              le meme lanceur en appli : Onion, spruceOS
   TrimUI/             ... en appli : TrimUI d'origine, CrossMix-OS

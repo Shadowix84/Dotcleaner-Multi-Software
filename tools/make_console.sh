@@ -23,6 +23,8 @@ cd "$(dirname "$0")/.."
 mkdir -p console/Onion/App/Dotcleaner
 sed 's/^CONSOLE_LAUNCHER=0$/CONSOLE_LAUNCHER=1/' dotcleaner.sh >console/Dotcleaner.sh
 grep -q '^CONSOLE_LAUNCHER=1$' console/Dotcleaner.sh
+# preview launcher: the same file; it deletes nothing when its name contains "preview"
+cp console/Dotcleaner.sh console/Dotcleaner-Preview.sh
 cp console/Dotcleaner.sh console/Onion/App/Dotcleaner/launch.sh
 
 # TrimUI stock OS / CrossMix-OS: same app format as Onion, in Apps/
@@ -60,6 +62,7 @@ right on the console. Your games, saves and BIOS are never touched.
 
 WHAT IS IN THIS ZIP
   Dotcleaner.sh       the launcher (ArkOS, Knulli, Batocera, ROCKNIX...)
+  Dotcleaner-Preview.sh  optional: shows what is there, deletes NOTHING
   icons/              its icon for the menu
   Onion/              the same launcher as an app: Onion, spruceOS
   TrimUI/             ... as an app: TrimUI stock OS, CrossMix-OS
@@ -118,6 +121,7 @@ jamais touches.
 
 CONTENU DU ZIP
   Dotcleaner.sh       le lanceur (ArkOS, Knulli, Batocera, ROCKNIX...)
+  Dotcleaner-Preview.sh  facultatif : montre ce qu'il y a, ne supprime RIEN
   icons/              son icone pour le menu
   Onion/              le meme lanceur en appli : Onion, spruceOS
   TrimUI/             ... en appli : TrimUI d'origine, CrossMix-OS
@@ -163,6 +167,6 @@ CONTENU DU ZIP
 Aide : https://github.com/Shadowix84/Dotcleaner-Multi-Software#faq
 TXT
 chmod 644 console/README.txt
-chmod 755 console/Dotcleaner.sh console/Onion/App/Dotcleaner/launch.sh console/TrimUI/Apps/Dotcleaner/launch.sh \
+chmod 755 console/Dotcleaner.sh console/Dotcleaner-Preview.sh console/Onion/App/Dotcleaner/launch.sh console/TrimUI/Apps/Dotcleaner/launch.sh \
   console/MinUI/Dotcleaner.pak/launch.sh console/muOS/MUOS/application/Dotcleaner/mux_launch.sh
 echo "console launchers updated"

@@ -8,12 +8,17 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 - New option **Clean new drives automatically**: while the app is open, each drive you plug in is cleaned right away.
   It is off at every start and asks for confirmation when you turn it on. Drives already plugged in are left alone,
   and a drive whose Trash holds files is not cleaned (you decide by hand).
-
+- **Remind me to clean after a big copy** (off by default), **drag and drop** of a folder on the window, and a **text report** of the last cleaning (saved from the History window).
+- A dark-theme picture in the README.
 - **History** button: date, drive, number of files and space freed for the last cleanings (by hand or automatic).
 - The list of files to delete is now grouped by folder.
 - A system notification when a drive was cleaned automatically (where the desktop has notifications).
 
+### Console
+- New optional **`Dotcleaner-Preview.sh`**: same screens, shows how much junk there is and **deletes nothing** (full list in `dotcleaner.log`). It appears in the menu as "Dotcleaner (preview)".
+
 ### Project
+- A "how it stays safe" section on the website (5 languages).
 - New issue form **Quick feedback**.
 - The website shows the total number of downloads.
 

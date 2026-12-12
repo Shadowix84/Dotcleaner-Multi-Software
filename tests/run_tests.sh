@@ -329,6 +329,21 @@ make_card "$SD1"; printf '/dev/mmcblk1p1 %s exfat rw 0 0\n' "$SD1" >"$MNT"
 run_cards "$SD1/roms"
 check "same card twice: the whole card is cleaned once" eval 'rc_is 0 && junk_gone "$SD1" && keep_list "$SD1" && out_has "^\[1/4\] ROM card$" && out_has "12 items deleted"'
 
+# preview launcher (Dotcleaner-Preview.sh): same screens, shows what is there, deletes nothing
+make_card "$SD1"; : >"$MNT"
+PREVIEW_L="$HERE/../console/Dotcleaner-Preview.sh"; export PREVIEW_L
+check "preview launcher is the same script as the launcher" eval 'cmp -s "$PREVIEW_L" "$LAUNCHER"'
+cp "$LAUNCHER" "$TMP/Dotcleaner-Preview.sh"
+DOTCLEANER_KNOWN_ROOTS="$SD1" DOTCLEANER_MOUNTS="$MNT" DOTCLEANER_NO_TTY=1 DOTCLEANER_LOG="$TMP/console.log" NO_COLOR=1 \
+  $SHELL_CMD "$TMP/Dotcleaner-Preview.sh" </dev/null >"$OUT" 2>&1; RC=$?
+check "preview: deletes nothing, says so" eval 'rc_is 0 && junk_there "$SD1" && keep_list "$SD1" && out_has "Nothing was deleted" && out_has "preview"'
+check "preview: full list in the log, screen lines fit 40 columns" eval 'grep -q "\._" "$TMP/console.log" && [ "$(grep -v "^      /" "$OUT" | awk "length > 40" | wc -l)" -eq 0 ]'
+DOTCLEANER_PREVIEW=1 DOTCLEANER_KNOWN_ROOTS="$SD1" DOTCLEANER_MOUNTS="$MNT" DOTCLEANER_NO_TTY=1 DOTCLEANER_LOG="$TMP/console.log" NO_COLOR=1 \
+  $SHELL_CMD "$LAUNCHER" </dev/null >"$OUT" 2>&1; RC=$?
+check "preview with DOTCLEANER_PREVIEW=1: deletes nothing" eval 'rc_is 0 && junk_there "$SD1" && out_has "Nothing was deleted"'
+run_cards "$SD1"
+check "normal launcher still cleans afterwards" eval 'rc_is 0 && junk_gone "$SD1" && keep_list "$SD1"'
+
 # --- More firmwares and devices -------------------------------------------------------------
 # packages for Onion / spruceOS, TrimUI / CrossMix-OS, MinUI / NextUI, muOS: the same launcher
 PK="$HERE/../console"; export PK   # used inside the eval tests below
