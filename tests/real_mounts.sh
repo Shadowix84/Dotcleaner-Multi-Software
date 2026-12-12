@@ -18,7 +18,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 C=${1:-$here/console}
 [ $# -gt 0 ] && shift
 C=$(cd "$C" && pwd) || exit 2
-SCENARIOS=${*:-arkos knulli split rocknix muos minui trimui recalbox deck}
+SCENARIOS=${*:-arkos preview knulli split rocknix muos minui trimui recalbox deck}
 
 [ "$(id -u)" = 0 ] || { echo "real_mounts.sh: needs root (sudo)" >&2; exit 2; }
 [ -f "$C/Dotcleaner.sh" ] || { echo "real_mounts.sh: no Dotcleaner.sh in $C" >&2; exit 2; }
@@ -81,6 +81,14 @@ for s in $SCENARIOS; do
       mkdir -p /roms/tools; cp "$C/Dotcleaner.sh" /roms/tools/
       mkcard /roms .; mkcard /roms2 .
       launch "$s" /roms/tools/Dotcleaner.sh; check "$s" /roms .; check "$s" /roms2 . ;;
+    preview)  # the preview launcher on a real mount: shows the junk, deletes nothing
+      mkdir -p /roms; mount "$(newimg p1)" /roms
+      mkdir -p /roms/tools; cp "$C/Dotcleaner-Preview.sh" /roms/tools/
+      mkcard /roms .
+      launch "$s" /roms/tools/Dotcleaner-Preview.sh
+      j=$(find /roms -xdev \( -name '._*' -o -name .DS_Store -o -name .Spotlight-V100 -o -name .Trashes \) | wc -l)
+      if [ "$j" -eq 4 ] && [ -f /roms/gba/Pokemon.gba ] && grep -q "Nothing was deleted" "$W/out"; then ok "$s: junk (4 items) and games untouched, says nothing was deleted"
+      else bad "$s: junk=$j (expected 4) or message missing"; fi ;;
     knulli)   # Knulli / Batocera, 2 cards: SHARE partitions under /media, SD2 shown as /userdata
       mkdir -p /media/SHARE /media/SHARE_1 /userdata
       mount "$(newimg k1)" /media/SHARE; mount "$(newimg k2)" /media/SHARE_1

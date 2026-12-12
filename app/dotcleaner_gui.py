@@ -19,7 +19,7 @@ import tempfile
 import threading
 import time
 
-from PySide6.QtCore import QObject, QSettings, QLocale, QTimer, Qt, Signal
+from PySide6.QtCore import QObject, QSettings, QLocale, QStandardPaths, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame,
                                QHBoxLayout, QLabel, QMessageBox, QProgressBar,
@@ -547,8 +547,16 @@ class MainWindow(QWidget):
                 return
 
     # ------------------------------------------------------------ history --
+    def data_dir(self):
+        """Where the history and the last report are kept: next to the settings file when the settings
+        are a plain file (tests), else the app's own data folder (the registry has no folder)."""
+        if self.settings.format() == QSettings.IniFormat:
+            return os.path.dirname(self.settings.fileName()) or "."
+        base = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
+        return base or os.path.join(os.path.expanduser("~"), ".dotcleaner")
+
     def history_path(self):
-        return os.path.join(os.path.dirname(self.settings.fileName()) or ".", "dotcleaner-history.jsonl")
+        return os.path.join(self.data_dir(), "dotcleaner-history.jsonl")
 
     def record_history(self, drive, items, size, auto):
         try:
@@ -574,7 +582,7 @@ class MainWindow(QWidget):
         return lines
 
     def report_path(self):
-        return os.path.join(os.path.dirname(self.settings.fileName()) or ".", "dotcleaner-last-report.txt")
+        return os.path.join(self.data_dir(), "dotcleaner-last-report.txt")
 
     def save_report(self, drive, clean, auto):
         scan = getattr(clean, "scan", None)
