@@ -10,18 +10,21 @@ Self-test:        python3 app/dotcleaner_gui.py --selftest
 Screenshots:      python3 app/dotcleaner_gui.py --screenshots DIR
 Dark theme:       DOTCLEANER_THEME=dark (otherwise it follows the system)
 """
+import json
 import os
 import shutil
 import re
 import sys
 import tempfile
 import threading
+import time
 
 from PySide6.QtCore import QObject, QSettings, QLocale, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame,
-                               QHBoxLayout, QLabel, QListWidget, QMessageBox, QProgressBar,
-                               QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+                               QHBoxLayout, QLabel, QMessageBox, QProgressBar,
+                               QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dotcleaner_core as core                                          # noqa: E402
@@ -342,7 +345,8 @@ class MainWindow(QWidget):
         self.list_btn.setCursor(Qt.PointingHandCursor)
         self.list_btn.clicked.connect(self._toggle_list)
         lay.addWidget(self.list_btn)
-        self.item_list = QListWidget()
+        self.item_list = QTreeWidget()           # files to delete, grouped by folder
+        self.item_list.setHeaderHidden(True)
         self.item_list.setMinimumHeight(150)
         lay.addWidget(self.item_list)
 
@@ -372,9 +376,12 @@ class MainWindow(QWidget):
         self.help_btn.clicked.connect(self.show_help)
         self.about = self._muted(False)
         self.about.setAlignment(Qt.AlignCenter)
+        self.history_btn = QPushButton()
+        self.history_btn.clicked.connect(self.show_history)
         self.quit_btn = QPushButton()
         self.quit_btn.clicked.connect(self.close)
         foot.addWidget(self.help_btn)
+        foot.addWidget(self.history_btn)
         foot.addWidget(self.about, 1)
         foot.addWidget(self.quit_btn)
         root.addLayout(foot)
@@ -411,6 +418,7 @@ class MainWindow(QWidget):
         self.clean_btn.setText(self.t("clean_btn"))
         self.untouched.setText("🛡  " + self.t("untouched"))
         self.help_btn.setText(self.t("help"))
+        self.history_btn.setText(self.t("history_btn"))
         self.quit_btn.setText(self.t("quit"))
         self.about.setText(self.t("about", version=core.VERSION))
         self._update_drive_info()
@@ -481,11 +489,61 @@ class MainWindow(QWidget):
         self.settings.setValue("eject", self.opt_eject.isChecked())
         self._clear_results()
 
+    # ------------------------------------------------------------ history --
+    def history_path(self):
+        return os.path.join(os.path.dirname(self.settings.fileName()) or ".", "dotcleaner-history.jsonl")
+
+    def record_history(self, drive, items, size, auto):
+        try:
+            os.makedirs(os.path.dirname(self.history_path()) or ".", exist_ok=True)
+            with open(self.history_path(), "a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": int(time.time()), "drive": drive, "items": items,
+                                    "size": size, "auto": bool(auto)}) + "\n")
+        except OSError:
+            pass                                   # a log that cannot be written never stops a cleaning
+
+    def history_lines(self, limit=60):
+        try:
+            with open(self.history_path(), encoding="utf-8") as f:
+                rows = [json.loads(x) for x in f if x.strip()]
+        except (OSError, ValueError):
+            rows = []
+        lines = []
+        for r in reversed(rows[-limit:]):
+            when = time.strftime("%Y-%m-%d %H:%M", time.localtime(r.get("t", 0)))
+            auto = "  [" + self.t("history_auto") + "]" if r.get("auto") else ""
+            lines.append(f"{when}   {r.get('drive', '?')}: {items_text(self.lang, int(r.get('items', 0)))}"
+                         f" ({self.size_text(int(r.get('size', 0)))}){auto}")
+        return lines
+
+    def show_history(self):
+        box = QMessageBox(self)
+        box.setWindowTitle(self.t("history_title"))
+        box.setText(self.t("history_title"))
+        box.setInformativeText("\n".join(self.history_lines()) or self.t("history_empty"))
+        box.exec()
+
+    def _notify(self, key, kw):
+        """System notification (when the desktop has one) for a cleaning done in the background."""
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        if getattr(self, "tray", None) is None:
+            self.tray = QSystemTrayIcon(QIcon(resource("assets", "icon.png")), self)
+        self.tray.show()
+        kw = dict(kw)
+        if isinstance(kw.get("items"), int):
+            kw["items"] = items_text(self.lang, kw["items"])
+        if isinstance(kw.get("size"), int):
+            kw["size"] = self.size_text(kw["size"])
+        self.tray.showMessage("Dotcleaner", self.t(key, **kw), QSystemTrayIcon.Information, 6000)
+
     # ------------------------------------------------- automatic cleaning --
     def _on_watch(self, on):
         self._known = None                         # next look = baseline: drives already here are left alone
         self._auto_queue = []
         if not on:
+            if getattr(self, "tray", None) is not None:
+                self.tray.hide()
             return
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Question)
@@ -581,9 +639,17 @@ class MainWindow(QWidget):
         res = self.last_scan
         self.item_list.clear()
         if res:
+            groups = {}
             for i in res.items:
                 rel = os.path.relpath(i.path, res.root)
-                self.item_list.addItem(rel + (os.sep if i.is_dir else ""))
+                folder, name = os.path.split(rel)
+                groups.setdefault(folder, []).append(name + (os.sep if i.is_dir else ""))
+            for folder in sorted(groups):
+                names = sorted(groups[folder])
+                top = QTreeWidgetItem(self.item_list, [f"{folder or os.sep}   ({len(names)})"])
+                for n in names:
+                    QTreeWidgetItem(top, [n])
+            self.item_list.expandAll()
 
     def _toggle_list(self):
         if self.item_list.isVisible():
@@ -706,7 +772,10 @@ class MainWindow(QWidget):
                 self._show_status("watch_clean", {"drive": name})
             elif kind == "trash":
                 self._show_status("watch_trash", {"drive": name}, error=True)
+                self._notify("watch_trash", {"drive": name})
             else:
+                self.record_history(name, res.deleted, res.freed, True)
+                self._notify("watch_done", {"drive": name, "items": res.deleted, "size": res.freed})
                 self._show_status("watch_done", {"drive": name, "items": res.deleted, "size": res.freed},
                                   error=bool(res.left and not res.only_system_left))
                 if not res.left or res.only_system_left:
@@ -732,6 +801,8 @@ class MainWindow(QWidget):
             self._run("clean", lambda: core.clean(result, progress=emit))
         elif tag == "clean":
             res = result
+            if res.deleted:
+                self.record_history(self._drive_name(self.selected_path() or ""), res.deleted, res.freed, False)
             if not res.left:
                 self._show_status("done", {"items": res.deleted, "size": res.freed})
             elif res.only_system_left:

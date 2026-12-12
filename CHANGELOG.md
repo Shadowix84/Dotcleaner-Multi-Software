@@ -9,8 +9,13 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
   It is off at every start and asks for confirmation when you turn it on. Drives already plugged in are left alone,
   and a drive whose Trash holds files is not cleaned (you decide by hand).
 
+- **History** button: date, drive, number of files and space freed for the last cleanings (by hand or automatic).
+- The list of files to delete is now grouped by folder.
+- A system notification when a drive was cleaned automatically (where the desktop has notifications).
+
 ### Project
 - New issue form **Quick feedback**.
+- The website shows the total number of downloads.
 
 ## [2.6.2] — 2026-12-12 — Console icon fix
 

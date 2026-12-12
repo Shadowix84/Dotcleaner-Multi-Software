@@ -368,7 +368,8 @@
     <p class="lead" style="margin:32px 0 0" data-t="shell_cmd"></p>
     <div class="code"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/Shadowix84/Dotcleaner-Multi-Software/main/install.sh | sh</code>
       <button id="copy" data-t="copy"></button></div>
-    <p class="small" style="margin-top:14px"><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest" data-t="all_versions"></a></p>
+    <p class="small" style="margin-top:14px"><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest" data-t="all_versions"></a>
+      <span id="dlcount" hidden> · <span id="dlnum"></span> <span data-t="dl_count"></span></span></p>
   </div>
 </section>
 
@@ -452,6 +453,7 @@ const T = {
     q4: "Which consoles are supported?", a4: "ArkOS, dArkOS, Knulli, Batocera, ROCKNIX, AmberELEC, JELOS, EmuELEC (Ports or Tools menu), muOS (Applications), MinUI and NextUI (Tools), TrimUI stock OS, CrossMix-OS, Onion and spruceOS (Apps); Recalbox, RetroPie, Lakka and the others over SSH with <code>sh dotcleaner.sh --console</code>. The zip has a folder ready for each one.",
     q5: "Something went wrong", a5: "Open dotcleaner.log next to the launcher and attach it to a report on GitHub.",
     q6: "The app does not start", a6: "<b>Mac:</b> macOS 11 or later is needed. <b>Windows:</b> use the .exe (the ARM64 one for Snapdragon PCs). <b>Linux:</b> run <code>chmod +x</code> on the file first; it works from Ubuntu 20.04 and Debian 10. On an older system the shell version works everywhere.",
+    dl_count: "downloads",
     lang_title: "Speaks your language", lang_lead: "The app and this site exist in 5 languages. The console screen stays in simple English so it works on every firmware.",
     license: "MIT License", report: "Report a problem", changelog: "Changelog",
   },
@@ -498,6 +500,7 @@ const T = {
     q4: "Quelles consoles sont compatibles ?", a4: "ArkOS, dArkOS, Knulli, Batocera, ROCKNIX, AmberELEC, JELOS, EmuELEC (menu Ports ou Tools), muOS (Applications), MinUI et NextUI (Tools), TrimUI d'origine, CrossMix-OS, Onion et spruceOS (Apps) ; Recalbox, RetroPie, Lakka et les autres en SSH avec <code>sh dotcleaner.sh --console</code>. Le zip contient un dossier prêt pour chacun.",
     q5: "Quelque chose ne marche pas", a5: "Ouvrez dotcleaner.log à côté du lanceur et joignez-le à un signalement sur GitHub.",
     q6: "L'application ne démarre pas", a6: "<b>Mac :</b> il faut macOS 11 ou plus récent. <b>Windows :</b> utilisez le .exe (celui ARM64 pour les PC Snapdragon). <b>Linux :</b> faites d'abord <code>chmod +x</code> sur le fichier ; il marche à partir d'Ubuntu 20.04 et Debian 10. Sur un système plus ancien, la version shell marche partout.",
+    dl_count: "téléchargements",
     lang_title: "Parle votre langue", lang_lead: "L'application et ce site existent en 5 langues. L'écran de la console reste en anglais simple pour fonctionner sur tous les firmwares.",
     license: "Licence MIT", report: "Signaler un problème", changelog: "Nouveautés",
   },
@@ -544,6 +547,7 @@ const T = {
     q4: "¿Qué consolas son compatibles?", a4: "ArkOS, dArkOS, Knulli, Batocera, ROCKNIX, AmberELEC, JELOS, EmuELEC (menú Ports o Tools), muOS (Applications), MinUI y NextUI (Tools), TrimUI original, CrossMix-OS, Onion y spruceOS (Apps); Recalbox, RetroPie, Lakka y los demás por SSH con <code>sh dotcleaner.sh --console</code>. El zip trae una carpeta lista para cada uno.",
     q5: "Algo ha fallado", a5: "Abre dotcleaner.log junto al lanzador y adjúntalo a un informe en GitHub.",
     q6: "La app no se inicia", a6: "<b>Mac:</b> hace falta macOS 11 o posterior. <b>Windows:</b> usa el .exe (el ARM64 para PC Snapdragon). <b>Linux:</b> ejecuta antes <code>chmod +x</code> sobre el archivo; funciona desde Ubuntu 20.04 y Debian 10. En un sistema más antiguo, la versión shell funciona en todas partes.",
+    dl_count: "descargas",
     lang_title: "Habla tu idioma", lang_lead: "La app y este sitio existen en 5 idiomas. La pantalla de la consola se queda en inglés sencillo para funcionar en todos los firmwares.",
     license: "Licencia MIT", report: "Informar de un problema", changelog: "Novedades",
   },
@@ -590,6 +594,7 @@ const T = {
     q4: "支持哪些掌机？", a4: "ArkOS、dArkOS、Knulli、Batocera、ROCKNIX、AmberELEC、JELOS、EmuELEC（Ports 或 Tools 菜单），muOS（Applications），MinUI 和 NextUI（Tools），TrimUI 原厂系统、CrossMix-OS、Onion 和 spruceOS（Apps）；Recalbox、RetroPie、Lakka 等可通过 SSH 运行 <code>sh dotcleaner.sh --console</code>。压缩包为每种固件都准备了文件夹。",
     q5: "出现了问题", a5: "打开启动器旁的 dotcleaner.log，附在 GitHub 的问题报告中。",
     q6: "应用无法启动", a6: "<b>Mac：</b>需要 macOS 11 或更高版本。<b>Windows：</b>使用 .exe（骁龙 ARM 电脑用 ARM64 版）。<b>Linux：</b>先对文件执行 <code>chmod +x</code>；支持 Ubuntu 20.04 和 Debian 10 及更新版本。更旧的系统可使用在任何地方都能运行的 shell 版本。",
+    dl_count: "次下载",
     lang_title: "支持你的语言", lang_lead: "应用和本网站提供 5 种语言。掌机界面使用简单英文，以便在所有固件上正常显示。",
     license: "MIT 许可证", report: "报告问题", changelog: "更新日志",
   },
@@ -636,6 +641,7 @@ const T = {
     q4: "कौन से कंसोल समर्थित हैं?", a4: "ArkOS, dArkOS, Knulli, Batocera, ROCKNIX, AmberELEC, JELOS, EmuELEC (Ports या Tools मेन्यू), muOS (Applications), MinUI और NextUI (Tools), TrimUI मूल OS, CrossMix-OS, Onion और spruceOS (Apps); Recalbox, RetroPie, Lakka और बाकी SSH पर <code>sh dotcleaner.sh --console</code> से। ज़िप में हर एक के लिए तैयार फ़ोल्डर है।",
     q5: "कुछ गड़बड़ हो गई", a5: "लॉन्चर के पास dotcleaner.log खोलें और उसे GitHub पर रिपोर्ट के साथ जोड़ें।",
     q6: "ऐप शुरू नहीं हो रहा", a6: "<b>Mac:</b> macOS 11 या नया चाहिए। <b>Windows:</b> .exe इस्तेमाल करें (Snapdragon PC के लिए ARM64 वाला)। <b>Linux:</b> पहले फ़ाइल पर <code>chmod +x</code> चलाएँ; यह Ubuntu 20.04 और Debian 10 से चलता है। पुराने सिस्टम पर shell वर्ज़न हर जगह चलता है।",
+    dl_count: "डाउनलोड",
     lang_title: "आपकी भाषा में", lang_lead: "ऐप और यह साइट 5 भाषाओं में हैं। कंसोल स्क्रीन सरल अंग्रेज़ी में रहती है ताकि हर फ़र्मवेयर पर चले।",
     license: "MIT लाइसेंस", report: "समस्या बताएँ", changelog: "बदलाव",
   },
@@ -643,6 +649,13 @@ const T = {
 
 const sel = document.getElementById("lang");
 const langButtons = document.querySelectorAll("#langs button");
+let dlTotal = 0;
+function showDl() {                                  // total downloads of all releases, when GitHub answers
+  const box = document.getElementById("dlcount");
+  if (!dlTotal) return;
+  document.getElementById("dlnum").textContent = dlTotal.toLocaleString(document.documentElement.lang || "en");
+  box.hidden = false;
+}
 function apply(lang) {
   const t = T[lang] || T.en;
   document.documentElement.lang = lang;
@@ -657,6 +670,7 @@ function apply(lang) {
     tv.poster = "trailer-poster-" + tl + ".jpg"; tv.src = "trailer-" + tl + ".mp4";
   }
   sel.value = lang;
+  showDl();
   langButtons.forEach(b => b.classList.toggle("on", b.dataset.l === lang));
   try { localStorage.setItem("dotcleaner-lang", lang); } catch (e) {}
 }
@@ -685,6 +699,15 @@ else document.getElementById("card-mac").classList.add("here");
 fetch("https://api.github.com/repos/Shadowix84/Dotcleaner-Multi-Software/releases/latest")
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && /^v?\d+\.\d+/.test(j.tag_name || "")) document.getElementById("ver").textContent = "v" + j.tag_name.replace(/^v/, ""); })
+  .catch(() => {});
+
+fetch("https://api.github.com/repos/Shadowix84/Dotcleaner-Multi-Software/releases?per_page=100")
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    if (!Array.isArray(j)) return;
+    dlTotal = j.reduce((n, r) => n + r.assets.filter(a => !/SHA256SUMS/.test(a.name)).reduce((m, a) => m + (a.download_count || 0), 0), 0);
+    showDl();
+  })
   .catch(() => {});
 
 document.getElementById("copy").addEventListener("click", async e => {
