@@ -2,7 +2,7 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
-## [Unreleased]
+## [2.7.0] — 2026-12-12 — Automatic cleaning, history and preview
 
 ### Apps
 - New option **Clean new drives automatically**: while the app is open, each drive you plug in is cleaned right away.
