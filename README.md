@@ -17,8 +17,6 @@ No more ghost games. Your games, saves and BIOS are never touched.
 
 🌐 [Website](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇫🇷 [Version française](README.fr.md)
 
-<p><img src="docs/demo-app.gif" alt="Dotcleaner in action: choose a card, scan, clean, done (10 seconds)" width="380"></p>
-
 <img src="docs/app-en.png" alt="The Dotcleaner app after scanning a card" width="380">
 <img src="docs/app-dark-en.png" alt="The same screen in the dark theme" width="380">
 

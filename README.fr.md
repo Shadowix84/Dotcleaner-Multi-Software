@@ -17,8 +17,6 @@ Fini les jeux fantômes. Vos jeux, sauvegardes et BIOS ne sont jamais touchés.
 
 🌐 [Site web](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇬🇧 [English version](README.md)
 
-<p><img src="docs/demo-app.gif" alt="Dotcleaner en action : choisir une carte, analyser, nettoyer, terminé (10 secondes)" width="380"></p>
-
 <img src="docs/app-fr.png" alt="L'application Dotcleaner après l'analyse d'une carte" width="380">
 <img src="docs/app-dark-fr.png" alt="Le même écran en thème sombre" width="380">
 
