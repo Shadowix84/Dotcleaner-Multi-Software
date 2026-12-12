@@ -2,7 +2,7 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
-## [Unreleased]
+## [2.8.0] — 2026-12-12 — Undo the last cleaning
 
 ### Apps
 - **Undo the last cleaning** (History window): the app keeps a copy of what it deletes on your computer (up to 200 MB, 7 days, last cleaning only) and puts it back without overwriting anything. The confirmation text says so. Bigger cleanings and the console launcher have no undo.

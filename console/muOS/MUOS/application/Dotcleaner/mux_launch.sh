@@ -15,7 +15,7 @@
 
 set -u
 
-VERSION="2.7.0"
+VERSION="2.8.0"
 PROG=${0##*/}
 
 # --- What gets removed (keep in sync with app/dotcleaner_core.py) ------------
