@@ -626,9 +626,18 @@ cbar() {
 # icons/dotcleaner.png sits next to the launcher, add the launcher to the gamelist.xml of
 # that folder (or create it) so the menu shows the icon. Only adds lines, never removes
 # any; the new file is checked, then swapped in at once.
+menu_texts() {
+  _mname=Dotcleaner _mdesc='Removes the macOS junk files (._*, .DS_Store...) from the ROM card. Games, saves and BIOS are never touched.'
+  if [ "${PREVIEW:-0}" -eq 1 ]; then
+    _mname='Dotcleaner (preview)' _mdesc='Shows how much macOS junk is on the ROM card and deletes nothing. The list is in dotcleaner.log.'
+  fi
+}
+
 menu_entry() {
-  printf '\t<game>\n\t\t<path>%s</path>\n\t\t<name>Dotcleaner</name>\n' "$1"
-  printf '\t\t<desc>Removes the macOS junk files (._*, .DS_Store...) from the ROM card. Games, saves and BIOS are never touched.</desc>\n'
+  menu_texts
+  printf '\t<game>\n\t\t<path>%s</path>\n\t\t<name>%s</name>\n' "$1" "$_mname"
+  printf '\t\t<desc>%s</desc>\n' "$_mdesc"
+
   printf '\t\t<image>./icons/dotcleaner.png</image>\n\t\t<thumbnail>./icons/dotcleaner.png</thumbnail>\n'
   printf '\t\t<developer>Shadowix84</developer>\n\t\t<genre>Tools</genre>\n\t</game>\n'
 }
@@ -690,6 +699,7 @@ register_menu() {
 # a local web API: hand the icon to the menu itself, it saves it with the entry.
 api_menu_icon() {
   _md=${SCRIPT_DIR:-}
+  menu_texts
   _icon="$_md/icons/dotcleaner.png"
   [ -n "$_md" ] && [ -f "$_icon" ] && command -v curl >/dev/null 2>&1 || return 0
   command -v md5sum >/dev/null 2>&1 || return 0
@@ -701,7 +711,7 @@ api_menu_icon() {
   if curl -s -f -m 5 -H 'Content-Type: image/png' --data-binary "@$_icon" "$_url/media/image" >/dev/null 2>&1; then
     curl -s -f -m 5 -H 'Content-Type: image/png' --data-binary "@$_icon" "$_url/media/thumbnail" >/dev/null 2>&1
     curl -s -f -m 5 -H 'Content-Type: application/json' \
-      -d '{"desc":"Removes the macOS junk files (._*, .DS_Store...) from the ROM card. Games, saves and BIOS are never touched.","developer":"Shadowix84","genre":"Tools"}' \
+      -d "{\"desc\":\"$_mdesc\",\"developer\":\"Shadowix84\",\"genre\":\"Tools\"}" \
       "$_url" >/dev/null 2>&1
     echo "Menu: icon sent to the menu" >>"$_log" 2>/dev/null
   fi
@@ -710,6 +720,10 @@ api_menu_icon() {
 
 console_mode() {
   ASSUME_YES=1 DRY_RUN=0 EJECT=0 MENU=0 QUIET=0
+  # Preview launcher (Dotcleaner-Preview.sh, or DOTCLEANER_PREVIEW=1): same screens, deletes nothing
+  PREVIEW=0
+  case ${0##*/} in *[Pp]review*) PREVIEW=1 ;; esac
+  if [ -n "${DOTCLEANER_PREVIEW:-}" ]; then PREVIEW=1; fi
   C_BOLD='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_CYN='' C_OFF=''
   _log=${DOTCLEANER_LOG:-${SCRIPT_DIR:-.}/dotcleaner.log}
   : >"$_log" 2>/dev/null
@@ -739,7 +753,7 @@ console_mode() {
 
   cout "=================================="
   cout " DOTCLEANER $VERSION"
-  cout " macOS junk cleaner"
+  if [ "$PREVIEW" -eq 1 ]; then cout " preview: deletes nothing"; else cout " macOS junk cleaner"; fi
   cout "=================================="
   cout ""
   _rc=1
@@ -810,12 +824,31 @@ console_mode() {
     if [ "$_total" -gt 0 ]; then cout "      ($_a ._*, $_ds .DS_Store, $_ot other)"; fi
 
     # 3. Clean every card, one progress bar for all
-    cout "[3/4] Clean"
+    if [ "$PREVIEW" -eq 1 ]; then cout "[3/4] Preview"; else cout "[3/4] Clean"; fi
     if [ "$_total" -eq 0 ]; then
       cout "      nothing to delete"
       cout "[4/4] Done!"
       cout "      Already clean."
       notify_frontend "Dotcleaner: already clean, nothing to delete"
+      _rc=0
+    elif [ "$PREVIEW" -eq 1 ]; then
+      # the full list goes to the log; the screen shows the first lines
+      _shown=0
+      _oifs=$IFS; IFS=$_nl; set -f
+      for _r in $_roots; do
+        IFS=$_oifs
+        resolve_target "$_r"
+        list_items "$_root" >>"$_log" 2>/dev/null
+        for _line in $(list_items "$_root" | cut -c1-36 | head -n 8); do
+          if [ "$_shown" -lt 8 ]; then cout "$_line"; _shown=$((_shown + 1)); fi
+        done
+      done
+      IFS=$_oifs; set +f
+      if [ "$_total" -gt "$_shown" ]; then cout "      ... see the full list in the log"; fi
+      cout "[4/4] Done!"
+      cout "      Nothing was deleted."
+      cout "      Run Dotcleaner to clean."
+      notify_frontend "Dotcleaner preview: $(n_items "$_total") ($_size), nothing deleted. See dotcleaner.log"
       _rc=0
     else
       notify_frontend "Dotcleaner: cleaning $(n_items "$_total")..."

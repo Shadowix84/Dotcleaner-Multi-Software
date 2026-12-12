@@ -141,7 +141,44 @@ def auto_clean(path, windows=False, keep_trash=False):
         return path, "clean", None
     if res.trash_files:
         return path, "trash", res
-    return path, "done", core.clean(res)
+    out = core.clean(res)
+    out.scan = res                                 # for the report
+    return path, "done", out
+
+
+def build_report(drive, scan, clean, auto):
+    """Plain-text report of one cleaning: what was deleted, from which drive, when."""
+    lines = [f"Dotcleaner {core.VERSION}", time.strftime("%Y-%m-%d %H:%M:%S"),
+             f"Drive: {drive}" + ("  (automatic)" if auto else ""),
+             f"Deleted: {clean.deleted} item(s), {core.human_size(clean.freed)} freed",
+             f"Left: {len(clean.left)}", ""]
+    for i in sorted(scan.items, key=lambda x: x.path):
+        lines.append(os.path.relpath(i.path, scan.root) + (os.sep if i.is_dir else ""))
+    return "\n".join(lines) + "\n"
+
+
+def remind_step(state, used, big=50 * 1024 * 1024, quiet_polls=2):
+    """One look at a drive's used space. state = dict kept by the caller for that drive.
+    True once when a big write (>= big bytes) has stopped for quiet_polls looks in a row."""
+    last = state.get("last")
+    state["last"] = used
+    if last is None:
+        return False
+    if used > last:
+        state["grown"] = state.get("grown", 0) + (used - last)
+        state["quiet"] = 0
+        return False
+    if used < last:
+        state["grown"] = 0
+        state["quiet"] = 0
+        return False
+    if state.get("grown", 0) >= big:
+        state["quiet"] = state.get("quiet", 0) + 1
+        if state["quiet"] >= quiet_polls:
+            state["grown"] = 0
+            state["quiet"] = 0
+            return True
+    return False
 
 
 class Bridge(QObject):
@@ -157,7 +194,9 @@ class MainWindow(QWidget):
         self.lang = self.settings.value("language", default_language())
         if self.lang not in LANGUAGES:
             self.lang = "en"
+        self.setAcceptDrops(True)
         self.busy = False
+        self._remind = {}
         self._known = None                        # drives seen by the watcher (None = take a baseline)
         self._polling = False
         self._auto_queue = []
@@ -294,6 +333,9 @@ class MainWindow(QWidget):
         for cb in (self.opt_windows, self.opt_trash, self.opt_eject):
             cb.toggled.connect(self._on_options)
             lay.addWidget(cb)
+        self.opt_remind = QCheckBox()
+        self.opt_remind.toggled.connect(self._on_remind)
+        lay.addWidget(self.opt_remind)
         self.opt_watch = QCheckBox()               # off at every start: it is asked again each time
         self.opt_watch.toggled.connect(self._on_watch)
         lay.addWidget(self.opt_watch)
@@ -410,6 +452,8 @@ class MainWindow(QWidget):
         self.opt_trash.setText(self.t("opt_trash"))
         self.opt_eject.setText(self.t("opt_eject"))
         self.opt_watch.setText(self.t("opt_watch"))
+        self.opt_remind.setText(self.t("opt_remind"))
+        self.drive_combo.setToolTip(self.t("drop_hint"))
         self.t_scan.setText(step_title(self.t("step_scan")))
         self.scan_btn.setText(self.t("scan_btn"))
         self.ready.setText(self.t("ready"))
@@ -489,6 +533,19 @@ class MainWindow(QWidget):
         self.settings.setValue("eject", self.opt_eject.isChecked())
         self._clear_results()
 
+    # --------------------------------------------------------- drag and drop --
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls() and not self.busy:
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        for url in event.mimeData().urls():
+            path = url.toLocalFile()
+            if path and os.path.isdir(path):
+                self.add_folder(path)
+                event.acceptProposedAction()
+                return
+
     # ------------------------------------------------------------ history --
     def history_path(self):
         return os.path.join(os.path.dirname(self.settings.fileName()) or ".", "dotcleaner-history.jsonl")
@@ -516,12 +573,43 @@ class MainWindow(QWidget):
                          f" ({self.size_text(int(r.get('size', 0)))}){auto}")
         return lines
 
+    def report_path(self):
+        return os.path.join(os.path.dirname(self.settings.fileName()) or ".", "dotcleaner-last-report.txt")
+
+    def save_report(self, drive, clean, auto):
+        scan = getattr(clean, "scan", None)
+        if scan is None:
+            return
+        try:
+            os.makedirs(os.path.dirname(self.report_path()) or ".", exist_ok=True)
+            with open(self.report_path(), "w", encoding="utf-8") as f:
+                f.write(build_report(drive, scan, clean, auto))
+        except OSError:
+            pass
+
     def show_history(self):
         box = QMessageBox(self)
         box.setWindowTitle(self.t("history_title"))
         box.setText(self.t("history_title"))
         box.setInformativeText("\n".join(self.history_lines()) or self.t("history_empty"))
+        save = box.addButton(self.t("report_btn"), QMessageBox.ActionRole)
+        box.addButton(QMessageBox.Close)
         box.exec()
+        if box.clickedButton() is save:
+            self.export_report()
+
+    def export_report(self, dest=None):
+        if not os.path.exists(self.report_path()):
+            QMessageBox.information(self, self.t("report_title"), self.t("report_none"))
+            return False
+        if dest is None:
+            dest, _ = QFileDialog.getSaveFileName(self, self.t("report_title"),
+                                                  os.path.join(os.path.expanduser("~"), "dotcleaner-report.txt"),
+                                                  "Text (*.txt)")
+        if not dest:
+            return False
+        shutil.copyfile(self.report_path(), dest)
+        return True
 
     def _notify(self, key, kw):
         """System notification (when the desktop has one) for a cleaning done in the background."""
@@ -557,22 +645,46 @@ class MainWindow(QWidget):
             self.opt_watch.setChecked(False)
             self.opt_watch.blockSignals(False)
 
+    def _on_remind(self, on):
+        self._remind = {}
+
     def _poll_drives(self):
-        if not self.opt_watch.isChecked() or self._polling:
+        if not (self.opt_watch.isChecked() or self.opt_remind.isChecked()) or self._polling:
             return
         self._polling = True
+        want_used = self.opt_remind.isChecked()
 
         def work():
             try:
                 paths = [d.path for d in core.list_drives()]
+                used = {}
+                if want_used:
+                    for p in paths:
+                        try:
+                            used[p] = shutil.disk_usage(p).used
+                        except OSError:
+                            pass
             except Exception:
-                paths = None
-            self.bridge.done.emit("drives", paths)
+                paths, used = None, {}
+            self.bridge.done.emit("drives", (paths, used))
         threading.Thread(target=work, daemon=True).start()
 
-    def _on_drives(self, paths):
+    def _on_drives(self, result):
         self._polling = False
-        if paths is None or not self.opt_watch.isChecked():
+        paths, used = result
+        if paths is None:
+            return
+        if self.opt_remind.isChecked():
+            for p in list(self._remind):
+                if p not in paths:
+                    del self._remind[p]
+            for p, u in used.items():
+                if remind_step(self._remind.setdefault(p, {}), u):
+                    name = self._drive_name(p)
+                    self._show_status("remind_text", {"drive": name})
+                    self._notify("remind_text", {"drive": name})
+                    QApplication.alert(self)
+        if not self.opt_watch.isChecked():
             return
         new = [] if self._known is None else [p for p in paths if p not in self._known]
         self._known = set(paths)
@@ -680,7 +792,7 @@ class MainWindow(QWidget):
             text = self.t(key, **kw).replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>")
             if error:
                 kind = "err"
-            elif key in ("done", "ejected", "already_clean", "watch_done", "watch_clean"):
+            elif key in ("done", "ejected", "already_clean", "watch_done", "watch_clean", "remind_text"):
                 text = "✓  " + text
                 if kind != "err":
                     kind = "ok"
@@ -699,7 +811,7 @@ class MainWindow(QWidget):
     def _set_busy(self, busy, key=None):
         self.busy = busy
         for w in (self.scan_btn, self.clean_btn, self.drive_combo, self.refresh_btn, self.other_btn,
-                  self.opt_windows, self.opt_trash, self.opt_eject, self.opt_watch, self.lang_combo):
+                  self.opt_windows, self.opt_trash, self.opt_eject, self.opt_watch, self.opt_remind, self.lang_combo):
             w.setEnabled(not busy)
         if busy:
             self.progress.setRange(0, 0)          # moving bar until real progress arrives
@@ -775,6 +887,7 @@ class MainWindow(QWidget):
                 self._notify("watch_trash", {"drive": name})
             else:
                 self.record_history(name, res.deleted, res.freed, True)
+                self.save_report(name, res, True)
                 self._notify("watch_done", {"drive": name, "items": res.deleted, "size": res.freed})
                 self._show_status("watch_done", {"drive": name, "items": res.deleted, "size": res.freed},
                                   error=bool(res.left and not res.only_system_left))
@@ -798,11 +911,17 @@ class MainWindow(QWidget):
                 return
             self._set_busy(True, "cleaning")
             emit = self.bridge.progress.emit
-            self._run("clean", lambda: core.clean(result, progress=emit))
+
+            def do_clean():
+                out = core.clean(result, progress=emit)
+                out.scan = result
+                return out
+            self._run("clean", do_clean)
         elif tag == "clean":
             res = result
             if res.deleted:
                 self.record_history(self._drive_name(self.selected_path() or ""), res.deleted, res.freed, False)
+                self.save_report(self._drive_name(self.selected_path() or ""), res, False)
             if not res.left:
                 self._show_status("done", {"items": res.deleted, "size": res.freed})
             elif res.only_system_left:
@@ -958,7 +1077,15 @@ def screenshots(out_dir):
         w._render_scan()
         w._show_status("preview_only")
         shot(f"app-{code}.png")
-    w.set_language("en")
+    w.set_language("en")                         # dark theme, same screen as app-en.png
+    w.colors = DARK
+    w.setStyleSheet(stylesheet(DARK))
+    w.last_scan = scan
+    w._render_scan()
+    w._show_status("preview_only")
+    shot("app-dark-en.png")
+    w.colors = LIGHT
+    w.setStyleSheet(stylesheet(LIGHT))
     w._clear_results()
     w.ready.hide()
     w._show_status("done", {"items": len(scan.items), "size": scan.total_size})

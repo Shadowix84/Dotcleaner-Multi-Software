@@ -21,6 +21,10 @@ for code in LANGS:
     shutil.copy(path, os.path.join(docs, f"app-{code}.png"))
     shots.append(Image.open(path).convert("RGB"))
 
+dark = os.path.join(src, "app-dark-en.png")
+if os.path.exists(dark):
+    shutil.copy(dark, os.path.join(docs, "app-dark-en.png"))
+
 done = os.path.join(src, "app-done.png")
 if os.path.exists(done):
     shutil.copy(done, os.path.join(docs, "app-done.png"))
