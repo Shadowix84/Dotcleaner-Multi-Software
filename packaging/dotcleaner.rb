@@ -2,8 +2,8 @@
 # (github.com/Shadowix84/homebrew-dotcleaner, folder Casks/), then:
 #   brew install --cask shadowix84/dotcleaner/dotcleaner
 cask "dotcleaner" do
-  version "2.6.2"
-  sha256 "373951188a191618734926a321aed412bb917c46a3abe3dec37fc0af08ad5e65"
+  version "2.7.0"
+  sha256 "4c6227cb9307b32e66422fa2b1c30561b39f9e615a01881de1923ff94f61af0b"
 
   url "https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/download/v#{version}/Dotcleaner-macOS.dmg"
   name "Dotcleaner"
