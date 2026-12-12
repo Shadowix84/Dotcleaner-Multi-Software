@@ -2,6 +2,11 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [Unreleased]
+
+### Console
+- The menu icon now has empty space around the drawing, so it no longer sticks out of its tile on Knulli.
+
 ## [2.6.1] — 2026-12-12 — Trailer, help and checks
 
 ### Project

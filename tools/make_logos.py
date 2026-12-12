@@ -60,7 +60,7 @@ def star(cx, cy, r, pinch=0.22, steps=24):
     return pts
 
 
-def icon(size):
+def icon(size, room=1.04):
     B = size * S
     img = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -97,8 +97,10 @@ def icon(size):
         d = ImageDraw.Draw(img)
         d.polygon(star(cx, cy, r), fill=ACCENT)
 
-    box = img.getbbox()                                       # fill the square, like PlayTime
-    side = max(box[2] - box[0], box[3] - box[1]) * 1.04
+    box = img.getbbox()
+    # room = square side / drawing size: 1.04 fills the square; the menu icon keeps empty space
+    # around the drawing so no theme (Knulli / Batocera tiles) crops it or lets it stick out
+    side = max(box[2] - box[0], box[3] - box[1]) * room
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     canvas = Image.new("RGBA", (int(side), int(side)), (0, 0, 0, 0))
     canvas.paste(img.crop(box), (int(side / 2 - (cx - box[0])), int(side / 2 - (cy - box[1]))))
@@ -108,9 +110,9 @@ def icon(size):
 def main():
     out = os.path.join(ROOT, "console", "icons")
     os.makedirs(out, exist_ok=True)
-    big = icon(1024)
+    big = icon(1024, room=1.45)
     big.save(os.path.join(out, "dotcleaner.png"), optimize=True)
-    big.resize((64, 64), Image.LANCZOS).save(
+    icon(1024).resize((64, 64), Image.LANCZOS).save(
         os.path.join(ROOT, "console", "Onion", "App", "Dotcleaner", "icon.png"), optimize=True)
     print("icon saved in console/icons/dotcleaner.png and the Onion app")
 
