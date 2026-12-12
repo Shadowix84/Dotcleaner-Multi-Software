@@ -8,6 +8,7 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 - A 35-second **trailer** (English and French) on the website and in both READMEs.
 - New issue form **"My device is not recognized"**; blank issues are turned off.
 - Weekly link check, automatic re-run of failed checks, and a "Verify release" check that downloads each release and tests it.
+- Website: new FAQ entry when the app does not start (5 languages); the "New" badge of the two-SD-card note is gone.
 - READMEs: new FAQ entry when the app does not start, updated roadmap; the website and `docs/demo.svg` show the current version.
 
 ## [2.6.0] — 2026-12-06 — Runs on many more computers
