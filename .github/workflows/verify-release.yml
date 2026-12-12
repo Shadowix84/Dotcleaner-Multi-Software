@@ -36,6 +36,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           tag=${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)}
+          tag=v${tag#[vV]}          # accept 2.6.0, v2.6.0 and V2.6.0
           echo "Checking $tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "TAG=$tag" >> "$GITHUB_ENV"
