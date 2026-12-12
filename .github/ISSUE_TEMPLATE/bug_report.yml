@@ -13,9 +13,11 @@ body:
       label: Which Dotcleaner?
       options:
         - App on macOS (.dmg)
-        - App on Windows (.exe)
-        - App on Linux
-        - Console launcher (Ports / Onion app)
+        - App on Windows (.exe, PC)
+        - App on Windows (ARM64)
+        - App on Linux (PC, Steam Deck)
+        - App on Raspberry Pi (arm64)
+        - Console launcher (Tools / Ports / Apps menu)
         - Shell on macOS
         - Shell on Linux / WSL
         - Shell on the console (SSH)
@@ -26,19 +28,19 @@ body:
     attributes:
       label: Version
       description: Shown at the top of the app, or `dotcleaner --version`
-      placeholder: "2.3.0"
+      placeholder: "2.6.0"
     validations:
       required: true
   - type: input
     id: system
     attributes:
       label: System
-      placeholder: e.g. macOS 15.1 (M2), Windows 11, Ubuntu 24.04
+      placeholder: e.g. macOS 15.1 (M2), Windows 11, Ubuntu 24.04, Raspberry Pi OS 11
   - type: input
     id: device
     attributes:
       label: Console, firmware and drive
-      placeholder: e.g. R36S + ArkOS, 64 GB exFAT card
+      placeholder: e.g. R36S + ArkOS with 2 SD cards, 64 GB exFAT
   - type: dropdown
     id: language
     attributes:
