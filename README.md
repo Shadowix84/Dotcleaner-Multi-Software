@@ -247,10 +247,11 @@ The apps are tested on every release: Linux on Ubuntu 20.04 / 22.04 / 24.04, Deb
 
 *Real menu*: tested with the menu software of the firmware (EmulationStation) running the launcher.
 *Simulated card*: tested with real partitions mounted where that firmware mounts them, the launcher
-started from its real folder. A problem on your device? [Tell us](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=bug_report.yml)
-with `dotcleaner.log`.
+started from its real folder. Every change is also checked automatically on real mounted partitions for each firmware above. A problem on your device,
+or your console is not on the list? [Tell us](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=device_not_found.yml) with `dotcleaner.log`.
 
-If the Linux app does not start, install `libxcb-cursor0`. The shell version is plain POSIX `sh`: it
+If the Linux app does not start, install `libxcb-cursor0` (and `libegl1` and `libgl1` on a very minimal system).
+On macOS 10.15 or older, use the shell version. The shell version is plain POSIX `sh`: it
 runs with bash, dash, BusyBox, ksh, mksh, posh, yash and zsh, and with the very old BusyBox of some
 firmwares (no `find -exec … +`, no `find -xdev`).
 
@@ -291,6 +292,19 @@ Dotcleaner warns you before erasing them. Tick **Keep the drive's Trash** (`-k`)
 </details>
 
 <details>
+<summary><b>The app does not start on my computer.</b></summary>
+
+- **Mac:** needs macOS 11 or later. On an older Mac, use the [shell version](#️-the-shell-version-terminal).
+  On first launch, use **Open Anyway** (see above).
+- **Windows:** use `Dotcleaner-Windows.exe`; on a Snapdragon / ARM PC you can use `Dotcleaner-Windows-ARM64.exe`.
+  On the blue *Windows protected your PC* screen click **More info → Run anyway**.
+- **Linux:** run `chmod +x` on the file first. It works from Ubuntu 20.04 / Debian 10; on a very minimal
+  system install `libxcb-cursor0`, `libegl1` and `libgl1`. Raspberry Pi: 64-bit system only (Raspberry Pi OS 11+).
+- Still nothing? The [shell version](#️-the-shell-version-terminal) works everywhere, or
+  [tell us](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=device_not_found.yml) your system and version.
+</details>
+
+<details>
 <summary><b>My console has two SD cards.</b></summary>
 
 Since 2.4.0 the launcher cleans **both cards** in one go — and every partition holding a `roms`
@@ -301,6 +315,7 @@ bar for all of them. Over SSH, `dotcleaner.sh` without options shows the same ca
 ## 🗺️ Roadmap
 
 - [x] **Console version for two SD cards** and for cards split in several partitions — done in 2.4.0.
+- [x] **More computers**: macOS 11+, Windows on ARM, Linux down to Ubuntu 20.04 / Debian 10 and Raspberry Pi OS 11 — done in 2.6.0.
 - Ideas? [Suggest one](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=feature_request.yml).
 
 What changed in each version: [CHANGELOG](CHANGELOG.md).
