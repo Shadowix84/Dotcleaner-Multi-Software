@@ -250,10 +250,11 @@ Les applis sont testées à chaque version : Linux sur Ubuntu 20.04 / 22.04 / 24
 
 *Vrai menu* : testé avec le logiciel de menu du firmware (EmulationStation) qui lance le lanceur.
 *Carte simulée* : testé avec de vraies partitions montées là où ce firmware les monte, le lanceur
-démarré depuis son vrai dossier. Un problème sur votre appareil ? [Dites-le-nous](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=bug_report.yml)
-avec `dotcleaner.log`.
+démarré depuis son vrai dossier. Chaque modification est aussi vérifiée automatiquement sur de vraies partitions montées pour chaque firmware ci-dessus. Un problème sur votre appareil,
+ou votre console n'est pas dans la liste ? [Dites-le-nous](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=device_not_found.yml) avec `dotcleaner.log`.
 
-Si l'application Linux ne démarre pas, installez `libxcb-cursor0`. La version shell est en `sh` POSIX
+Si l'application Linux ne démarre pas, installez `libxcb-cursor0` (et `libegl1` et `libgl1` sur un système très minimal).
+Sur macOS 10.15 ou plus ancien, utilisez la version shell. La version shell est en `sh` POSIX
 pur : elle fonctionne avec bash, dash, BusyBox, ksh, mksh, posh, yash et zsh, et avec le très vieux
 BusyBox de certains firmwares (sans `find -exec … +` ni `find -xdev`).
 
@@ -295,6 +296,19 @@ lecteur** (`-k`) pour les conserver.
 </details>
 
 <details>
+<summary><b>L'application ne démarre pas sur mon ordinateur.</b></summary>
+
+- **Mac :** il faut macOS 11 ou plus récent. Sur un Mac plus ancien, utilisez la [version shell](#️-la-version-shell-terminal).
+  Au premier lancement, utilisez **Ouvrir quand même** (voir plus haut).
+- **Windows :** utilisez `Dotcleaner-Windows.exe` ; sur un PC Snapdragon / ARM vous pouvez prendre `Dotcleaner-Windows-ARM64.exe`.
+  Sur l'écran bleu *Windows a protégé votre ordinateur*, cliquez sur **Informations complémentaires → Exécuter quand même**.
+- **Linux :** faites d'abord `chmod +x` sur le fichier. Il marche à partir d'Ubuntu 20.04 / Debian 10 ; sur un système très
+  minimal, installez `libxcb-cursor0`, `libegl1` et `libgl1`. Raspberry Pi : système 64 bits uniquement (Raspberry Pi OS 11+).
+- Toujours rien ? La [version shell](#️-la-version-shell-terminal) marche partout, ou
+  [dites-nous](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=device_not_found.yml) votre système et la version.
+</details>
+
+<details>
 <summary><b>Ma console a deux cartes SD.</b></summary>
 
 Depuis la 2.4.0, le lanceur nettoie **les deux cartes** d'un coup — et chaque partition qui contient un
@@ -306,6 +320,7 @@ dans son menu.
 ## 🗺️ À venir
 
 - [x] **Version console pour deux cartes SD** et pour les cartes divisées en plusieurs partitions — faite dans la 2.4.0.
+- [x] **Plus d'ordinateurs** : macOS 11+, Windows ARM, Linux jusqu'à Ubuntu 20.04 / Debian 10 et Raspberry Pi OS 11 — fait dans la 2.6.0.
 - Une idée ? [Proposez-la](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/new?template=feature_request.yml).
 
 Ce qui a changé à chaque version : [CHANGELOG](CHANGELOG.md) (en anglais).

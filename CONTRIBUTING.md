@@ -21,8 +21,11 @@ Open an [issue](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/n
 | `app/dotcleaner_gui.py` | The desktop app (PySide6), packaged as `.dmg`, `.exe` and Linux binaries |
 | `app/i18n.py` | App texts in 5 languages |
 | `site/index.html` | The website (GitHub Pages), with its own texts in 5 languages |
+| `tools/` | Build and maintenance scripts: console packages, logos, social preview, release notes (`tidy_releases.sh`), Linux build in an old distribution |
+| `tools/trailer/` | Generator of the 35 s trailer (EN / FR): `trailer.py` draws the scenes, `music.py` the soundtrack; run it again after a release to refresh the screenshots in it |
 | `tests/` | Shell tests, deletion audit, app tests, full check |
-| `docs/` | Images used by the READMEs and the website |
+| `docs/` | Images and the two trailer videos used by the READMEs and the website |
+| `.github/ISSUE_TEMPLATE/` | Forms for bugs, ideas, translations and "device not recognized" |
 
 ## Changing the code
 
@@ -58,6 +61,7 @@ python3 tests/audit.py --engine python      # deletion audit of the app engine (
 pip install PySide6-Essentials && python3 tests/test_app.py   # app: translations + real clean
 sh tests/macos_card.sh                      # macOS only: real exFAT/FAT32 cards, eject, safe mode
 sudo sh tests/real_mounts.sh                # Linux only: console launcher on real mounted cards, 9 firmwares
+sh tests/linux_distros.sh APP x86_64        # Linux app started on 6-9 distributions with Docker (APP = the built file)
 ```
 
 Run the app from source: `python3 app/dotcleaner_gui.py` (add `DOTCLEANER_THEME=dark` to try the dark theme).
@@ -74,7 +78,7 @@ mistake, or one junk file left behind, and it fails.
 | [`ci.yml`](.github/workflows/ci.yml) | every push | ShellCheck, shell tests with 8 shells and BusyBox, deletion audit, real exFAT/FAT32 cards on macOS, console launcher on real mounted cards (ArkOS and Knulli with 2 cards, a card split in 2, ROCKNIX, muOS, MinUI, TrimUI, Recalbox, Steam Deck) |
 | [`apps.yml`](.github/workflows/apps.yml) | every push | App audit and tests on macOS, Windows and Linux, then builds and launches every app — download them from the run's **Artifacts** to try a change |
 | [`full-check.yml`](.github/workflows/full-check.yml) | every Monday | `tests/full_check.py`: every version at once, extreme cards, and deliberate bugs the audit must catch |
-| [`pages.yml`](.github/workflows/pages.yml) | changes to `site/` or `docs/` | Publishes the website |
+| [`pages.yml`](.github/workflows/pages.yml) | changes to `site/` or `docs/` | Publishes the website (with the trailer videos) |
 | [`release.yml`](.github/workflows/release.yml) | by hand | Publishes a release (see below) |
 | [`tidy-releases.yml`](.github/workflows/tidy-releases.yml) | after each release, or by hand | Titles every release from the CHANGELOG and marks the older ones "old version" |
 | [`verify-release.yml`](.github/workflows/verify-release.yml) | after each release, or by hand | Downloads the published files and checks them like a user: checksums, every app starts and cleans a test card with the right version, the console zip on real mounted cards |
@@ -85,7 +89,8 @@ mistake, or one junk file left behind, and it fails.
 ## Releasing (maintainer)
 
 1. Bump `VERSION` in `dotcleaner.sh` **and** `app/dotcleaner_core.py`, run `sh tools/make_console.sh`,
-   and add a section at the top of `CHANGELOG.md`: `## [x.y.z] — YYYY-MM-DD — Short title`.
+   check the version shown in `docs/demo.svg` and the placeholder `id="ver"` in `site/index.html` (`full_check.py` fails if they differ),
+   and turn the `[Unreleased]` section of `CHANGELOG.md` into `## [x.y.z] — YYYY-MM-DD — Short title`.
    The short title becomes the release title (`Dotcleaner x.y.z — Short title`).
 2. Push to `main` and wait for CI to be green.
 3. **Actions → Release → Run workflow.** It runs the tests, creates the `vx.y.z` tag and the release

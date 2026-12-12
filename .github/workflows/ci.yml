@@ -21,7 +21,7 @@ jobs:
         run: |
           script=$(sed -n 's/^VERSION="\(.*\)"$/\1/p' dotcleaner.sh)
           app=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' app/dotcleaner_core.py)
-          changelog=$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
+          changelog=$(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
           echo "dotcleaner.sh: $script / app: $app / CHANGELOG.md: $changelog"
           [ "$script" = "$changelog" ] && [ "$app" = "$changelog" ]
       - name: Same cleaning rules in the script and the app
