@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir _site
           cp -R site/. _site/
-          cp docs/app-*.png docs/console-*.svg docs/social-preview.png assets/icon-256.png _site/
+          cp docs/app-*.png docs/console-*.svg docs/social-preview.png docs/trailer-* assets/icon-256.png _site/
       - uses: lycheeverse/lychee-action@v2
         with:
           args: >-
