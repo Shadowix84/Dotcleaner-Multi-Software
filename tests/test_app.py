@@ -67,6 +67,14 @@ def make_card(base):
     return card, keep, junk
 
 
+def auto_ok(w, tmp):
+    udata = os.path.join(tmp, "undo_auto_data")
+    card, _, _ = make_card(os.path.join(tmp, "undo_auto_card"))
+    shutil.rmtree(os.path.join(card, ".Trashes"))
+    path, kind, out = gui.auto_clean(card, undo_root=udata)
+    return kind == "done" and core.latest_backup(udata) is not None and core.restore_backup(udata)[0] == out.deleted
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")   # Windows console
@@ -256,6 +264,35 @@ def main():
             st2 = {}
             small = [gui.remind_step(st2, u) for u in (100 * M, 101 * M, 101 * M, 101 * M, 101 * M)]
             check("a small write does not remind", not any(small))
+            # --- undo of the last cleaning -----------------------------------------------
+            ucard, _, _ = make_card(os.path.join(tmp, "undo_card"))
+            udata = os.path.join(tmp, "undo_data")
+            def junk_names(c):
+                return sorted(os.path.relpath(os.path.join(d, n), c) for d, ds, fs in os.walk(c) for n in ds + fs
+                              if n.startswith("._") or n in (".DS_Store", ".Spotlight-V100", ".Trashes"))
+            before = junk_names(ucard)
+            sc = core.scan(core.check_target(ucard))
+            check("undo: a copy is made before deleting", core.backup_items(sc, udata, drive="UCARD") is not None)
+            core.clean(sc)
+            check("undo: the junk is gone after cleaning", junk_names(ucard) == [])
+            r = core.restore_backup(udata)
+            check("undo: everything comes back", r is not None and r[0] == len(sc.items) and junk_names(ucard) == before)
+            check("undo: games and BIOS were never touched", os.path.exists(os.path.join(ucard, "roms/gba/Pokemon Emerald.gba")))
+            check("undo: only once (the copy is used up)", core.restore_backup(udata) is None)
+            sc = core.scan(core.check_target(ucard))
+            check("undo: too big -> no copy, cleaning goes on", core.backup_items(sc, udata, limit=10) is None)
+            core.backup_items(sc, udata); core.clean(sc)
+            os.makedirs(os.path.join(ucard, "roms/gba"), exist_ok=True)
+            open(os.path.join(ucard, "roms/gba/._Pokemon Emerald.gba"), "w").write("new")
+            r = core.restore_backup(udata)
+            check("undo: a file that exists again is not overwritten",
+                  r is not None and r[1] >= 1 and open(os.path.join(ucard, "roms/gba/._Pokemon Emerald.gba")).read() == "new")
+            core.backup_items(core.scan(core.check_target(ucard)), udata)
+            man = [os.path.join(udata, "undo", d, "manifest.json") for d in os.listdir(os.path.join(udata, "undo"))][0]
+            os.utime(man, (0, 0))
+            check("undo: a copy older than 7 days is removed", core.latest_backup(udata) is None)
+            check("undo: auto cleaning keeps a copy too",
+                  auto_ok(w, tmp))
         finally:
             core.list_drives = real_list
             QMessageBox.exec = real_exec

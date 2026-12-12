@@ -78,6 +78,8 @@ Les trois utilisent les mêmes règles de nettoyage et les mêmes quatre étapes
    Le bouton **Historique** liste les derniers nettoyages (et enregistre le dernier rapport des fichiers supprimés en fichier texte) ; la liste des fichiers
    à supprimer est groupée par dossier. **Me rappeler de nettoyer après une grosse copie** (désactivé par défaut) envoie un rappel quand une grosse copie vers un lecteur est terminée.
    Vous pouvez aussi déposer un dossier sur la fenêtre pour le sélectionner.
+   **Annuler :** avant de supprimer, l'app garde sur votre ordinateur une copie de ce qu'elle retire (jusqu'à 200 Mo, pendant 7 jours, dernier nettoyage seulement).
+   **Historique → Annuler le dernier nettoyage** remet tout en place sans rien écraser. Les nettoyages plus gros et le launcher console n'ont pas d'annulation.
 
 > [!NOTE]
 > **Premier lancement.** L'application est gratuite et n'est pas signée avec un certificat Apple /

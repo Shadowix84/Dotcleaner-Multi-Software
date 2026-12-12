@@ -131,7 +131,7 @@ def scaled_font(widget, factor, bold=False):
     widget.setFont(f)
 
 
-def auto_clean(path, windows=False, keep_trash=False):
+def auto_clean(path, windows=False, keep_trash=False, undo_root=None):
     """Scan and clean one drive without asking (the "clean new drives" option).
     Returns (path, kind, result): kind is "clean" (nothing to delete), "trash" (the Trash holds
     files: nothing is deleted, the person decides) or "done"."""
@@ -141,6 +141,8 @@ def auto_clean(path, windows=False, keep_trash=False):
         return path, "clean", None
     if res.trash_files:
         return path, "trash", res
+    if undo_root:
+        core.backup_items(res, undo_root, drive=os.path.basename(root.rstrip(os.sep)) or root)
     out = core.clean(res)
     out.scan = res                                 # for the report
     return path, "done", out
@@ -601,10 +603,24 @@ class MainWindow(QWidget):
         box.setText(self.t("history_title"))
         box.setInformativeText("\n".join(self.history_lines()) or self.t("history_empty"))
         save = box.addButton(self.t("report_btn"), QMessageBox.ActionRole)
+        undo = box.addButton(self.t("undo_btn"), QMessageBox.ActionRole)
+        undo.setEnabled(core.latest_backup(self.data_dir()) is not None and not self.busy)
         box.addButton(QMessageBox.Close)
         box.exec()
         if box.clickedButton() is save:
             self.export_report()
+        elif box.clickedButton() is undo:
+            self.undo_last()
+
+    def undo_last(self):
+        out = core.restore_backup(self.data_dir())
+        if out is None:
+            QMessageBox.information(self, self.t("undo_btn"), self.t("undo_none"))
+            return False
+        restored, skipped, drive = out
+        self.refresh_drives()
+        self._show_status("undo_done", {"drive": drive or "?", "items": restored})
+        return True
 
     def export_report(self, dest=None):
         if not os.path.exists(self.report_path()):
@@ -708,7 +724,8 @@ class MainWindow(QWidget):
         path = self._auto_queue.pop(0)
         windows, keep = self.opt_windows.isChecked(), self.opt_trash.isChecked()
         self._set_busy(True, "scanning")
-        self._run("auto", lambda: auto_clean(path, windows, keep))
+        undo = self.data_dir()
+        self._run("auto", lambda: auto_clean(path, windows, keep, undo))
 
     # ------------------------------------------------------------- results --
     def _hide_scan(self):
@@ -800,7 +817,7 @@ class MainWindow(QWidget):
             text = self.t(key, **kw).replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>")
             if error:
                 kind = "err"
-            elif key in ("done", "ejected", "already_clean", "watch_done", "watch_clean", "remind_text"):
+            elif key in ("done", "ejected", "already_clean", "watch_done", "watch_clean", "remind_text", "undo_done"):
                 text = "✓  " + text
                 if kind != "err":
                     kind = "ok"
@@ -920,7 +937,11 @@ class MainWindow(QWidget):
             self._set_busy(True, "cleaning")
             emit = self.bridge.progress.emit
 
+            undo = self.data_dir()
+            drive = self._drive_name(self.selected_path() or "")
+
             def do_clean():
+                core.backup_items(result, undo, drive=drive)
                 out = core.clean(result, progress=emit)
                 out.scan = result
                 return out

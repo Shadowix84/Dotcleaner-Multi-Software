@@ -18,6 +18,7 @@ audit in tests/audit.py checks both engines against the same referee):
 Also usable from the command line (used by the tests):
     python3 dotcleaner_core.py [-n] [-y] [-w] [-k] PATH
 """
+import json
 import os
 import platform
 import shutil
@@ -25,6 +26,7 @@ import stat
 import string
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 
 VERSION = "2.7.0"
@@ -362,6 +364,105 @@ def clean(scan_result, progress=None):
     freed = scan_result.total_size - sum(i.size for i in left)
     only_system = bool(left) and all(i.category == "system" for i in left)
     return CleanResult(deleted=deleted, freed=freed, left=left, only_system_left=only_system)
+
+
+# ---------------------------------------------------------------- undo ----
+UNDO_LIMIT = 200 * 1024 * 1024        # bigger cleanings are not copied (no undo)
+UNDO_DAYS = 7
+
+
+def _undo_dirs(dest_root):
+    base = os.path.join(dest_root, "undo")
+    if not os.path.isdir(base):
+        return []
+    return sorted(d for d in os.listdir(base) if os.path.isfile(os.path.join(base, d, "manifest.json")))
+
+
+def purge_backups(dest_root, keep_days=UNDO_DAYS):
+    """Remove the copies older than keep_days."""
+    base = os.path.join(dest_root, "undo")
+    for d in _undo_dirs(dest_root):
+        try:
+            if time.time() - os.path.getmtime(os.path.join(base, d, "manifest.json")) > keep_days * 86400:
+                shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+        except OSError:
+            pass
+
+
+def backup_items(scan_result, dest_root, drive="", limit=UNDO_LIMIT):
+    """Copy what a cleaning is about to delete, so the last cleaning can be undone.
+    Only the last cleaning is kept. Returns the copy's folder, or None (too big, or the copy failed:
+    the cleaning then goes on without an undo)."""
+    if not scan_result.items or scan_result.total_size > limit:
+        return None
+    base = os.path.join(dest_root, "undo")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    folder = os.path.join(base, stamp)
+    try:
+        for d in _undo_dirs(dest_root):                       # only the last cleaning is kept
+            shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+        rels = []
+        for item in scan_result.items:
+            rel = os.path.relpath(item.path, scan_result.root)
+            dst = os.path.join(folder, "files", rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.islink(item.path) or not os.path.isdir(item.path):
+                shutil.copy2(item.path, dst, follow_symlinks=False)
+            else:
+                shutil.copytree(item.path, dst, symlinks=True)
+            rels.append(rel)
+        with open(os.path.join(folder, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump({"root": scan_result.root, "drive": drive, "items": rels}, f)
+        return folder
+    except (OSError, shutil.Error):
+        shutil.rmtree(folder, ignore_errors=True)
+        return None
+
+
+def latest_backup(dest_root):
+    """(folder, manifest) of the last cleaning that can be undone, or None."""
+    purge_backups(dest_root)
+    dirs = _undo_dirs(dest_root)
+    if not dirs:
+        return None
+    folder = os.path.join(dest_root, "undo", dirs[-1])
+    try:
+        with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as f:
+            return folder, json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def restore_backup(dest_root):
+    """Put the files of the last cleaning back where they were. Nothing is overwritten.
+    Returns (restored, skipped, drive) or None when there is nothing to undo (or the drive is not there)."""
+    found = latest_backup(dest_root)
+    if not found:
+        return None
+    folder, man = found
+    root = man.get("root", "")
+    if not os.path.isdir(root):
+        return None
+    real_root = os.path.realpath(root)
+    restored = skipped = 0
+    for rel in man.get("items", []):
+        src = os.path.join(folder, "files", rel)
+        dst = os.path.join(root, rel)
+        inside = os.path.realpath(os.path.dirname(dst)).startswith(real_root)
+        if not inside or os.path.lexists(dst) or not os.path.lexists(src):
+            skipped += 1
+            continue
+        try:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.islink(src) or not os.path.isdir(src):
+                shutil.copy2(src, dst, follow_symlinks=False)
+            else:
+                shutil.copytree(src, dst, symlinks=True)
+            restored += 1
+        except (OSError, shutil.Error):
+            skipped += 1
+    shutil.rmtree(folder, ignore_errors=True)
+    return restored, skipped, man.get("drive", "")
 
 
 # -------------------------------------------------------------- drives ----

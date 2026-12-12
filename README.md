@@ -78,6 +78,8 @@ All three use the same cleaning rules and the same four steps:
    The **History** button lists the last cleanings (and saves the last report of deleted files as a text file); the list of files
    to delete is grouped by folder. **Remind me to clean after a big copy** (off by default) sends a reminder when a large copy to a drive has finished.
    You can also drop a folder on the window to select it.
+   **Undo:** before deleting, the app keeps a copy of what it removes on your computer (up to 200 MB, for 7 days, last cleaning only).
+   **History → Undo the last cleaning** puts everything back without overwriting anything. Bigger cleanings and the console launcher have no undo.
 
 > [!NOTE]
 > **First launch.** The app is free and not signed with a paid Apple / Microsoft certificate, so your
