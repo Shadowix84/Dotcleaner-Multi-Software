@@ -1,0 +1,25 @@
+{
+    "version": "2.6.0",
+    "description": "Remove macOS junk (._ files, .DS_Store) from SD cards and USB drives",
+    "homepage": "https://shadowix84.github.io/Dotcleaner-Multi-Software/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/download/v2.6.0/Dotcleaner-Windows.exe#/dotcleaner.exe",
+            "hash": "dfec76316865b286dd7b9a8a2df3eb5e16643dc0517d1960ba1f88b1f0713c86"
+        },
+        "arm64": {
+            "url": "https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/download/v2.6.0/Dotcleaner-Windows-ARM64.exe#/dotcleaner.exe",
+            "hash": "4cd384f73cc36c1bcb7a22640c7ba2c389f6ff2003f1688edaaa6db9ed143316"
+        }
+    },
+    "bin": "dotcleaner.exe",
+    "shortcuts": [["dotcleaner.exe", "Dotcleaner"]],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": { "url": "https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/download/v$version/Dotcleaner-Windows.exe#/dotcleaner.exe" },
+            "arm64": { "url": "https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/download/v$version/Dotcleaner-Windows-ARM64.exe#/dotcleaner.exe" }
+        }
+    }
+}

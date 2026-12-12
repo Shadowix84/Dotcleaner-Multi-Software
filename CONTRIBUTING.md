@@ -21,6 +21,7 @@ Open an [issue](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/n
 | `app/dotcleaner_gui.py` | The desktop app (PySide6), packaged as `.dmg`, `.exe` and Linux binaries |
 | `app/i18n.py` | App texts in 5 languages |
 | `site/index.html` | The website (GitHub Pages), with its own texts in 5 languages |
+| `packaging/` | Homebrew cask and Scoop manifest, ready to publish (see its README) |
 | `tools/` | Build and maintenance scripts: console packages, logos, social preview, release notes (`tidy_releases.sh`), Linux build in an old distribution |
 | `tools/trailer/` | Generator of the 35 s trailer (EN / FR): `trailer.py` draws the scenes, `music.py` the soundtrack; run it again after a release to refresh the screenshots in it |
 | `tests/` | Shell tests, deletion audit, app tests, full check |
