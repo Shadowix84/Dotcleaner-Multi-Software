@@ -8,7 +8,8 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 - Step-by-step guides by device in `docs/devices/` (R36S / ArkOS, RG40XXV / Knulli, muOS, Miyoo / Onion, TrimUI), in English and French, linked from the READMEs and the website.
 
 ### Changed
-- Website: removed unused CSS.
+- Website: the page no longer scrolls sideways on phones (header and console picture), unused CSS removed.
+- Homebrew / Scoop files (not published yet) updated to 2.8.0; small code clean-ups.
 
 ## [2.8.0] — 2026-12-12 — Undo the last cleaning
 

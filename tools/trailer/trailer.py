@@ -293,7 +293,7 @@ def s4(c, t, L):
 def s5(c, t, L):
     paint_bg(c, "dark")
     a = e_out(prog(t, 0.2, 0.8)); text(c, L["s5"], 80, 128 + (1 - a) * 18, 48, (1, 1, 1, 1), bold=True, alpha=a, maxw=540)
-    x, y, row = 80, 170, 0
+    x, y = 80, 170
     for i, f in enumerate(FIRMWARES):
         k = e_back(prog(t, 0.8 + i * 0.16, 1.2 + i * 0.16))
         if k <= 0: continue

@@ -29,7 +29,6 @@ Usage: python3 tests/audit.py [--engine sh|python] [--shell "sh"] [--cards 200] 
 """
 import argparse
 import os
-import platform
 import random
 import shlex
 import shutil

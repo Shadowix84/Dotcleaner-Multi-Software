@@ -172,7 +172,7 @@
   @media (max-width: 900px) {
     .hero, .consoles-grid { grid-template-columns: 1fr; }
     .hero { padding-top: 28px; gap: 56px; }
-    .visual .console { left: auto; right: -4px; width: 44%; }
+    .visual .console { left: auto; right: 0; width: 44%; }
     .g4 { grid-template-columns: 1fr 1fr; }
     header.top nav { display: none; }
     .ba { grid-template-columns: 1fr; }
@@ -181,6 +181,9 @@
   @media (max-width: 540px) {
     .g4, .consoles-grid .pair { grid-template-columns: 1fr; }
     .gh span { display: none; }
+    header.top .wrap { gap: 8px; }
+    header.top select { max-width: 100px; }
+    header.top .brand { font-size: 1rem; gap: 7px; }
     section { padding: 54px 0; }
   }
 </style>
