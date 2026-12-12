@@ -61,7 +61,7 @@ python3 tests/audit.py                      # deletion audit of the shell engine
 python3 tests/audit.py --engine python      # deletion audit of the app engine (also on Windows)
 pip install PySide6-Essentials && python3 tests/test_app.py   # app: translations + real clean
 sh tests/macos_card.sh                      # macOS only: real exFAT/FAT32 cards, eject, safe mode
-sudo sh tests/real_mounts.sh                # Linux only: console launcher on real mounted cards, 9 firmwares
+sudo sh tests/real_mounts.sh                # Linux only: console launcher on real mounted cards, 9 firmwares + the preview launcher
 sh tests/linux_distros.sh APP x86_64        # Linux app started on 6-9 distributions with Docker (APP = the built file)
 ```
 
