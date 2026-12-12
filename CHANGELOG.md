@@ -2,6 +2,16 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [Unreleased]
+
+### Apps
+- New option **Clean new drives automatically**: while the app is open, each drive you plug in is cleaned right away.
+  It is off at every start and asks for confirmation when you turn it on. Drives already plugged in are left alone,
+  and a drive whose Trash holds files is not cleaned (you decide by hand).
+
+### Project
+- New issue form **Quick feedback**.
+
 ## [2.6.2] — 2026-12-12 — Console icon fix
 
 ### Console

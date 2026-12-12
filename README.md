@@ -72,6 +72,8 @@ All three use the same cleaning rules and the same four steps:
 2. **Plug in** your SD card or USB drive and open Dotcleaner.
 3. **Choose** the drive → **Scan** to see what would be deleted → **Clean**.
    With **Eject when done** ticked, you can unplug the card right away.
+   Optional: **Clean new drives automatically** cleans every drive you plug in while the app is open, without asking
+   (off at every start; drives already plugged in are left alone, and nothing is deleted if the drive's Trash holds files).
 
 > [!NOTE]
 > **First launch.** The app is free and not signed with a paid Apple / Microsoft certificate, so your

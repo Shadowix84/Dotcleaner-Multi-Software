@@ -1,0 +1,36 @@
+name: 💬 Quick feedback
+description: Tell us how Dotcleaner works for you (1 minute)
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Nothing here is required except the first two questions. Please do not add personal information.
+  - type: dropdown
+    id: used
+    attributes:
+      label: What do you use?
+      options: [The app (macOS), The app (Windows), The app (Linux), The console launcher, The shell version]
+    validations:
+      required: true
+  - type: dropdown
+    id: worked
+    attributes:
+      label: Did it do what you expected?
+      options: [Yes - perfectly, Yes - with a small problem, No - it did not work]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your device or system
+      placeholder: "R36S + ArkOS, MacBook (macOS 14), Windows 11 ARM…"
+  - type: dropdown
+    id: easy
+    attributes:
+      label: How easy was it to find the right file and start?
+      options: [Very easy, Easy, Confusing, Very confusing]
+  - type: textarea
+    id: more
+    attributes:
+      label: What would make it better?
+      description: Anything is welcome - a missing feature, a confusing text, a language to improve.
