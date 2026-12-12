@@ -19,8 +19,11 @@ Fini les jeux fantômes. Vos jeux, sauvegardes et BIOS ne sont jamais touchés.
 
 <img src="docs/app-fr.png" alt="L'application Dotcleaner après l'analyse d'une carte" width="520">
 
-<a href="docs/trailer-fr.mp4"><img src="docs/trailer-play-fr.jpg" alt="Voir le trailer de Dotcleaner (35 s)" width="520"></a><br>
-<sub>▶ Voir le trailer (35 s)</sub>
+
+
+https://github.com/user-attachments/assets/9382f799-9fe9-4af6-9d7c-c83423cdec20
+
+
 
 </div>
 
