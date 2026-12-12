@@ -72,6 +72,8 @@ Les trois utilisent les mêmes règles de nettoyage et les mêmes quatre étapes
 2. **Branchez** votre carte SD ou clé USB et ouvrez Dotcleaner.
 3. **Choisissez** le lecteur → **Analysez** pour voir ce qui serait supprimé → **Nettoyez**.
    Avec **Éjecter à la fin** coché, vous pouvez retirer la carte tout de suite.
+   En option : **Nettoyer automatiquement les nouveaux lecteurs** nettoie chaque lecteur branché pendant que l'app est ouverte, sans demander
+   (désactivé à chaque démarrage ; les lecteurs déjà branchés ne sont pas touchés, et rien n'est supprimé si la corbeille du lecteur contient des fichiers).
 
 > [!NOTE]
 > **Premier lancement.** L'application est gratuite et n'est pas signée avec un certificat Apple /

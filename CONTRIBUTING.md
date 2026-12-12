@@ -26,7 +26,7 @@ Open an [issue](https://github.com/Shadowix84/Dotcleaner-Multi-Software/issues/n
 | `tools/trailer/` | Generator of the 35 s trailer (EN / FR): `trailer.py` draws the scenes, `music.py` the soundtrack; run it again after a release to refresh the screenshots in it |
 | `tests/` | Shell tests, deletion audit, app tests, full check |
 | `docs/` | Images and the two trailer videos used by the READMEs and the website |
-| `.github/ISSUE_TEMPLATE/` | Forms for bugs, ideas, translations and "device not recognized" |
+| `.github/ISSUE_TEMPLATE/` | Forms for bugs, ideas, translations "device not recognized" and quick feedback |
 
 ## Changing the code
 

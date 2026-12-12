@@ -175,6 +175,52 @@ def main():
         except core.TargetError as e:
             nf = e.code == "not_found"
         check("missing folder refused", nf)
+
+        # --- clean new drives automatically ----------------------------------------
+        from PySide6.QtWidgets import QMessageBox
+        base = os.path.join(tmp, "auto")
+        old_card, _, _ = make_card(os.path.join(base, "old"))          # plugged in before the option
+        new_ok, _, _ = make_card(os.path.join(base, "new_ok"))
+        shutil.rmtree(os.path.join(new_ok, ".Trashes"))               # no file in the Trash
+        new_trash, _, _ = make_card(os.path.join(base, "new_trash"))  # files in the Trash
+        plugged = [old_card]
+        real_list = core.list_drives
+        core.list_drives = lambda: [core.Drive(p, os.path.basename(p), "exfat", 0, False) for p in plugged]
+        real_exec = QMessageBox.exec
+        try:
+            check("automatic cleaning is off at start", not w.opt_watch.isChecked())
+            QMessageBox.exec = lambda self: QMessageBox.No             # the person says no
+            w.opt_watch.setChecked(True)
+            check("declining the question leaves it off", not w.opt_watch.isChecked())
+            QMessageBox.exec = lambda self: QMessageBox.Yes
+            w.opt_watch.setChecked(True)
+            check("accepting the question turns it on", w.opt_watch.isChecked())
+            def spin(n=40):
+                for _ in range(n):
+                    w._poll_drives()
+                    end = time.time() + 0.1
+                    while time.time() < end:
+                        app.processEvents()
+                        time.sleep(0.01)
+                wait_idle(app, w)
+            spin(6)
+            check("a drive already plugged in is left alone",
+                  os.path.exists(os.path.join(old_card, "roms/gba/._Pokemon Emerald.gba")))
+            plugged.append(new_ok)
+            spin(10)
+            check("a new drive is cleaned without asking",
+                  not os.path.exists(os.path.join(new_ok, "roms/gba/._Pokemon Emerald.gba"))
+                  and os.path.exists(os.path.join(new_ok, "roms/gba/Pokemon Emerald.gba")))
+            check("the window says so", "EASYROMS" in w.status.text() or "new_ok" in w.status.text() or w.status.isVisible())
+            plugged.append(new_trash)
+            spin(10)
+            check("files in the Trash: nothing is deleted",
+                  os.path.exists(os.path.join(new_trash, ".Trashes/501/old.gba"))
+                  and os.path.exists(os.path.join(new_trash, "roms/gba/._Pokemon Emerald.gba")))
+            w.opt_watch.setChecked(False)
+        finally:
+            core.list_drives = real_list
+            QMessageBox.exec = real_exec
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

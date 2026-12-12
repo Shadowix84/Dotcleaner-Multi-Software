@@ -11,12 +11,13 @@ Screenshots:      python3 app/dotcleaner_gui.py --screenshots DIR
 Dark theme:       DOTCLEANER_THEME=dark (otherwise it follows the system)
 """
 import os
+import shutil
 import re
 import sys
 import tempfile
 import threading
 
-from PySide6.QtCore import QObject, QSettings, QLocale, Qt, Signal
+from PySide6.QtCore import QObject, QSettings, QLocale, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame,
                                QHBoxLayout, QLabel, QListWidget, QMessageBox, QProgressBar,
@@ -127,6 +128,19 @@ def scaled_font(widget, factor, bold=False):
     widget.setFont(f)
 
 
+def auto_clean(path, windows=False, keep_trash=False):
+    """Scan and clean one drive without asking (the "clean new drives" option).
+    Returns (path, kind, result): kind is "clean" (nothing to delete), "trash" (the Trash holds
+    files: nothing is deleted, the person decides) or "done"."""
+    root = core.check_target(path)
+    res = core.scan(root, windows=windows, keep_trash=keep_trash)
+    if not res.items:
+        return path, "clean", None
+    if res.trash_files:
+        return path, "trash", res
+    return path, "done", core.clean(res)
+
+
 class Bridge(QObject):
     """Carries results and progress from worker threads back to the window."""
     done = Signal(str, object)
@@ -141,6 +155,9 @@ class MainWindow(QWidget):
         if self.lang not in LANGUAGES:
             self.lang = "en"
         self.busy = False
+        self._known = None                        # drives seen by the watcher (None = take a baseline)
+        self._polling = False
+        self._auto_queue = []
         self.last_scan = None
         self.extra_paths = []                     # folders added with "Other folder…"
         self._statuses = []
@@ -153,6 +170,10 @@ class MainWindow(QWidget):
         self._build()
         self.refresh_drives()
         self.retranslate()
+        self.watch_timer = QTimer(self)
+        self.watch_timer.setInterval(3000)
+        self.watch_timer.timeout.connect(self._poll_drives)
+        self.watch_timer.start()
 
     # ------------------------------------------------------------ layout --
     def _card(self, parent_layout, number):
@@ -270,6 +291,9 @@ class MainWindow(QWidget):
         for cb in (self.opt_windows, self.opt_trash, self.opt_eject):
             cb.toggled.connect(self._on_options)
             lay.addWidget(cb)
+        self.opt_watch = QCheckBox()               # off at every start: it is asked again each time
+        self.opt_watch.toggled.connect(self._on_watch)
+        lay.addWidget(self.opt_watch)
 
         # 3. Scan
         self.t_scan, lay = self._card(root, 3)
@@ -378,6 +402,7 @@ class MainWindow(QWidget):
         self.opt_windows.setText(self.t("opt_windows"))
         self.opt_trash.setText(self.t("opt_trash"))
         self.opt_eject.setText(self.t("opt_eject"))
+        self.opt_watch.setText(self.t("opt_watch"))
         self.t_scan.setText(step_title(self.t("step_scan")))
         self.scan_btn.setText(self.t("scan_btn"))
         self.ready.setText(self.t("ready"))
@@ -455,6 +480,57 @@ class MainWindow(QWidget):
         self.settings.setValue("keep_trash", self.opt_trash.isChecked())
         self.settings.setValue("eject", self.opt_eject.isChecked())
         self._clear_results()
+
+    # ------------------------------------------------- automatic cleaning --
+    def _on_watch(self, on):
+        self._known = None                         # next look = baseline: drives already here are left alone
+        self._auto_queue = []
+        if not on:
+            return
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Question)
+        box.setWindowTitle(self.t("watch_title"))
+        box.setText(self.t("watch_title"))
+        box.setInformativeText(self.t("watch_text"))
+        box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        box.setDefaultButton(QMessageBox.No)
+        if box.exec() != QMessageBox.Yes:
+            self.opt_watch.blockSignals(True)
+            self.opt_watch.setChecked(False)
+            self.opt_watch.blockSignals(False)
+
+    def _poll_drives(self):
+        if not self.opt_watch.isChecked() or self._polling:
+            return
+        self._polling = True
+
+        def work():
+            try:
+                paths = [d.path for d in core.list_drives()]
+            except Exception:
+                paths = None
+            self.bridge.done.emit("drives", paths)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_drives(self, paths):
+        self._polling = False
+        if paths is None or not self.opt_watch.isChecked():
+            return
+        new = [] if self._known is None else [p for p in paths if p not in self._known]
+        self._known = set(paths)
+        if new:
+            self._auto_queue += new
+            if not self.busy:
+                self.refresh_drives()
+        self._auto_next()
+
+    def _auto_next(self):
+        if self.busy or not self._auto_queue or not self.opt_watch.isChecked():
+            return
+        path = self._auto_queue.pop(0)
+        windows, keep = self.opt_windows.isChecked(), self.opt_trash.isChecked()
+        self._set_busy(True, "scanning")
+        self._run("auto", lambda: auto_clean(path, windows, keep))
 
     # ------------------------------------------------------------- results --
     def _hide_scan(self):
@@ -538,7 +614,7 @@ class MainWindow(QWidget):
             text = self.t(key, **kw).replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>")
             if error:
                 kind = "err"
-            elif key in ("done", "ejected", "already_clean"):
+            elif key in ("done", "ejected", "already_clean", "watch_done", "watch_clean"):
                 text = "✓  " + text
                 if kind != "err":
                     kind = "ok"
@@ -557,7 +633,7 @@ class MainWindow(QWidget):
     def _set_busy(self, busy, key=None):
         self.busy = busy
         for w in (self.scan_btn, self.clean_btn, self.drive_combo, self.refresh_btn, self.other_btn,
-                  self.opt_windows, self.opt_trash, self.opt_eject, self.lang_combo):
+                  self.opt_windows, self.opt_trash, self.opt_eject, self.opt_watch, self.lang_combo):
             w.setEnabled(not busy)
         if busy:
             self.progress.setRange(0, 0)          # moving bar until real progress arrives
@@ -614,9 +690,29 @@ class MainWindow(QWidget):
         return os.path.basename(path.rstrip("\\/")) or path
 
     def _on_done(self, tag, result):
+        if tag == "drives":                        # background look at the drives: not a task
+            self._on_drives(result)
+            return
         self._set_busy(False)
         if tag == "error":
             self._show_error(result)
+            self._auto_next()
+            return
+        if tag == "auto":
+            path, kind, res = result
+            name = self._drive_name(path)
+            self._hide_scan()
+            if kind == "clean":
+                self._show_status("watch_clean", {"drive": name})
+            elif kind == "trash":
+                self._show_status("watch_trash", {"drive": name}, error=True)
+            else:
+                self._show_status("watch_done", {"drive": name, "items": res.deleted, "size": res.freed},
+                                  error=bool(res.left and not res.only_system_left))
+                if not res.left or res.only_system_left:
+                    self._maybe_eject(path)
+            QApplication.alert(self)
+            self._auto_next()
             return
         if tag in ("scan", "scan_then_clean"):
             self.last_scan = result
@@ -739,6 +835,16 @@ def selftest():
     assert os.path.exists(os.path.join(card, "roms/gba/Pokemon Emerald.gba"))
     assert os.path.exists(os.path.join(card, "roms/psx/Thumbs.db"))
     assert not os.path.exists(os.path.join(card, ".Spotlight-V100"))
+    # "clean new drives": nothing happens by itself at start, and one drive is cleaned without asking
+    assert not w.opt_watch.isChecked()
+    card2 = _make_demo_card(os.path.join(tmp, "b"))
+    path, kind, out2 = auto_clean(card2)
+    assert kind == "trash" and os.path.exists(os.path.join(card2, "._.Trashes")), kind   # files in the Trash: asks the person
+    shutil.rmtree(os.path.join(card2, ".Trashes"))
+    path, kind, out2 = auto_clean(card2)
+    assert kind == "done" and out2.deleted > 0 and not out2.left, (kind, out2)
+    assert os.path.exists(os.path.join(card2, "roms/gba/Pokemon Emerald.gba"))
+    assert auto_clean(card2)[1] == "clean"
     del w
     app.quit()
     print("SELFTEST OK")
