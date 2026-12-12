@@ -17,6 +17,8 @@ No more ghost games. Your games, saves and BIOS are never touched.
 
 🌐 [Website](https://shadowix84.github.io/Dotcleaner-Multi-Software/) · 🇫🇷 [Version française](README.fr.md)
 
+<p><img src="docs/demo-app.gif" alt="Dotcleaner in action: choose a card, scan, clean, done (10 seconds)" width="380"></p>
+
 <img src="docs/app-en.png" alt="The Dotcleaner app after scanning a card" width="380">
 <img src="docs/app-dark-en.png" alt="The same screen in the dark theme" width="380">
 
@@ -117,6 +119,8 @@ Clean the card **without a computer**, from the console's menu — no keyboard n
 
 3. On the console, open **Ports → Dotcleaner** — **Tools** on Knulli and MinUI, **Apps** on Onion,
    spruceOS and TrimUI, **Applications** on muOS. On Knulli / Batocera, update the game lists first so it appears.
+
+**Step-by-step guides by device:** [R36S / ArkOS](docs/devices/r36s-arkos.md) · [RG40XXV / Knulli](docs/devices/rg40xxv-knulli.md) · [muOS](docs/devices/rg35xx-muos.md) · [Miyoo / Onion](docs/devices/miyoo-onion.md) · [TrimUI](docs/devices/trimui.md).
 
 The launcher finds the ROM card by itself — or both cards, or every games partition — and cleans them without asking.
 
