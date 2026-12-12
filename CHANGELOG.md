@@ -2,6 +2,15 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [Unreleased]
+
+### Added
+- A 10-second animated demo of the real app (`docs/demo-app.gif` / `.mp4`, built by `tools/make_demo.py`), in both READMEs and on the website.
+- Step-by-step guides by device in `docs/devices/` (R36S / ArkOS, RG40XXV / Knulli, muOS, Miyoo / Onion, TrimUI), in English and French, linked from the READMEs and the website.
+
+### Changed
+- Website: removed unused CSS.
+
 ## [2.8.0] — 2026-12-12 — Undo the last cleaning
 
 ### Apps

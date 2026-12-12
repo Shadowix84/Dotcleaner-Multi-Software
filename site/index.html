@@ -79,6 +79,10 @@
 
   /* sections */
   section { padding: 72px 0; }
+  .demo { text-align: center; margin-top: 34px; }
+  .demo video { width: 100%; max-width: 380px; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .devs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .devs a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: .9rem; }
   .trailer { text-align: center; }
   .trailer video { width: 100%; max-width: 900px; border-radius: 18px; box-shadow: var(--shadow); border: 1px solid var(--line);
                    background: #0b1220; display: block; margin: 0 auto; }
@@ -89,8 +93,6 @@
   section p.lead { color: var(--muted); margin: 0 0 32px; max-width: 760px; font-size: 1.05rem; }
   .grid { display: grid; gap: 16px; }
   .g4 { grid-template-columns: repeat(4, 1fr); }
-  .g3 { grid-template-columns: repeat(3, 1fr); }
-  .g2 { grid-template-columns: 1fr 1fr; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
   .card h3 { margin: 0 0 6px; font-size: 1.08rem; }
   .card p { margin: 0; color: var(--muted); font-size: .96rem; }
@@ -169,13 +171,13 @@
     .hero, .consoles-grid { grid-template-columns: 1fr; }
     .hero { padding-top: 28px; gap: 56px; }
     .visual .console { left: auto; right: -4px; width: 44%; }
-    .g4, .g3 { grid-template-columns: 1fr 1fr; }
+    .g4 { grid-template-columns: 1fr 1fr; }
     header.top nav { display: none; }
     .ba { grid-template-columns: 1fr; }
     .arrow span { display: inline-block; transform: rotate(90deg); }
   }
   @media (max-width: 540px) {
-    .g4, .g3, .g2, .consoles-grid .pair { grid-template-columns: 1fr; }
+    .g4, .consoles-grid .pair { grid-template-columns: 1fr; }
     .gh span { display: none; }
     section { padding: 54px 0; }
   }
@@ -279,6 +281,8 @@
       <div class="card"><div class="num">3</div><h3 data-t="s3"></h3><p data-t="s3d"></p></div>
       <div class="card"><div class="num">4</div><h3 data-t="s4"></h3><p data-t="s4d"></p></div>
     </div>
+    <div class="demo"><video autoplay loop muted playsinline preload="none" poster="demo-app.gif" src="demo-app.mp4" aria-label="Dotcleaner demo"></video>
+      <p class="small" data-t="demo_cap"></p></div>
   </div>
 </section>
 
@@ -306,6 +310,8 @@
             <span style="font-size:1.2rem">🎮</span><span><span data-t="con_dl"></span><small>Dotcleaner-console.zip</small></span></a>
           <a class="btn" href="https://github.com/Shadowix84/Dotcleaner-Multi-Software#-on-the-console-itself" data-t="guide"></a>
         </div>
+        <p class="small" data-t="devs_t" style="margin-top:16px"></p>
+        <div class="devs"><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/r36s-arkos.md" data-g="r36s-arkos">R36S · ArkOS</a><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/rg40xxv-knulli.md" data-g="rg40xxv-knulli">RG40XXV · Knulli</a><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/rg35xx-muos.md" data-g="rg35xx-muos">muOS</a><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/miyoo-onion.md" data-g="miyoo-onion">Miyoo · Onion</a><a href="https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/trimui.md" data-g="trimui">TrimUI</a></div>
         <p class="small" data-t="con_note" style="margin-top:16px"></p>
         <p class="note2sd"><span data-t="con_2sd"></span></p>
       </div>
@@ -459,6 +465,7 @@ const T = {
     pf_console_t: "Consoles", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Clean the card without a computer.",
     shell_cmd: "Prefer the terminal? Install the shell version in one line, then type dotcleaner:",
     copy: "Copy", copied: "Copied!", all_versions: "All versions and checksums",
+    demo_cap: "Ten seconds, for real: pick the card, scan, clean, done.", devs_t: "Step-by-step guide for your console:",
     trailer_title: "See it in 35 seconds", trailer_lead: "The trailer: the problem, the app, the console.",
     faq_title: "Questions",
     q1: "Why do ghost games come back?", a1: "macOS adds them again every time it writes to the card. Run Dotcleaner after copying new games — on the console it takes a few seconds.",
@@ -507,6 +514,7 @@ const T = {
     pf_console_t: "Consoles", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Nettoyez la carte sans ordinateur.",
     shell_cmd: "Vous préférez le terminal ? Installez la version shell en une ligne, puis tapez dotcleaner :",
     copy: "Copier", copied: "Copié !", all_versions: "Toutes les versions et sommes de contrôle",
+    demo_cap: "Dix secondes chrono : choisir la carte, analyser, nettoyer, terminé.", devs_t: "Guide pas à pas pour votre console :",
     trailer_title: "Voyez-le en 35 secondes", trailer_lead: "Le trailer : le problème, l'appli, la console.",
     faq_title: "Questions",
     q1: "Pourquoi les jeux fantômes reviennent-ils ?", a1: "macOS les rajoute à chaque fois qu'il écrit sur la carte. Lancez Dotcleaner après avoir copié de nouveaux jeux — sur la console, ça prend quelques secondes.",
@@ -555,6 +563,7 @@ const T = {
     pf_console_t: "Consolas", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… Limpia la tarjeta sin ordenador.",
     shell_cmd: "¿Prefieres el terminal? Instala la versión shell en una línea y escribe dotcleaner:",
     copy: "Copiar", copied: "¡Copiado!", all_versions: "Todas las versiones y sumas de comprobación",
+    demo_cap: "Diez segundos: elegir la tarjeta, analizar, limpiar, listo.", devs_t: "Guía paso a paso para tu consola:",
     trailer_title: "Míralo en 35 segundos", trailer_lead: "El tráiler: el problema, la app, la consola.",
     faq_title: "Preguntas",
     q1: "¿Por qué vuelven los juegos fantasma?", a1: "macOS los vuelve a crear cada vez que escribe en la tarjeta. Usa Dotcleaner después de copiar juegos nuevos — en la consola tarda unos segundos.",
@@ -603,6 +612,7 @@ const T = {
     pf_console_t: "掌机", pf_console: "ArkOS、Knulli、ROCKNIX、Onion…… 无需电脑即可清理存储卡。",
     shell_cmd: "更喜欢终端？一行命令安装命令行版本，然后输入 dotcleaner：",
     copy: "复制", copied: "已复制！", all_versions: "所有版本和校验值",
+    demo_cap: "十秒搞定：选择存储卡、扫描、清理、完成。", devs_t: "适合你的掌机的分步指南：",
     trailer_title: "35 秒看懂", trailer_lead: "预告片：问题、应用、掌机。",
     faq_title: "常见问题",
     q1: "为什么幽灵游戏又出现了？", a1: "macOS 每次写入存储卡都会重新生成它们。复制新游戏后运行一次 Dotcleaner 即可——在掌机上只需几秒钟。",
@@ -651,6 +661,7 @@ const T = {
     pf_console_t: "कंसोल", pf_console: "ArkOS, Knulli, ROCKNIX, Onion… कंप्यूटर के बिना कार्ड साफ़ करें।",
     shell_cmd: "टर्मिनल पसंद है? शेल संस्करण एक लाइन में इंस्टॉल करें, फिर dotcleaner टाइप करें:",
     copy: "कॉपी करें", copied: "कॉपी हो गया!", all_versions: "सभी संस्करण और चेकसम",
+    demo_cap: "सिर्फ़ दस सेकंड: कार्ड चुनें, स्कैन करें, साफ़ करें, हो गया।", devs_t: "आपके कंसोल के लिए चरण-दर-चरण गाइड:",
     trailer_title: "35 सेकंड में देखें", trailer_lead: "ट्रेलर: समस्या, ऐप, कंसोल।",
     faq_title: "सवाल",
     q1: "नकली गेम फिर क्यों आ जाते हैं?", a1: "macOS हर बार कार्ड पर लिखते समय इन्हें फिर बना देता है। नए गेम कॉपी करने के बाद Dotcleaner चलाएँ — कंसोल पर इसमें कुछ ही सेकंड लगते हैं।",
@@ -684,6 +695,8 @@ function apply(lang) {
     if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
   });
   document.getElementById("shot").src = "app-" + lang + ".png";
+  const gl = lang === "fr" ? ".fr.md" : ".md";
+  document.querySelectorAll("[data-g]").forEach(function (a) { a.href = "https://github.com/Shadowix84/Dotcleaner-Multi-Software/blob/main/docs/devices/" + a.dataset.g + gl; });
   const tv = document.getElementById("trailer-video"), tl = lang === "fr" ? "fr" : "en";   // trailer: French or English
   if (!tv.getAttribute("src").includes("-" + tl + ".")) {
     tv.poster = "trailer-poster-" + tl + ".jpg"; tv.src = "trailer-" + tl + ".mp4";
