@@ -1106,13 +1106,15 @@ def screenshots(out_dir):
         w._render_scan()
         w._show_status("preview_only")
         shot(f"app-{code}.png")
-    w.set_language("en")                         # dark theme, same screen as app-en.png
-    w.colors = DARK
+    w.colors = DARK                              # dark theme, same screen as app-en.png / app-fr.png
     w.setStyleSheet(stylesheet(DARK))
-    w.last_scan = scan
-    w._render_scan()
-    w._show_status("preview_only")
-    shot("app-dark-en.png")
+    for code in ("en", "fr"):
+        w.set_language(code)
+        w.last_scan = scan
+        w._render_scan()
+        w._show_status("preview_only")
+        shot(f"app-dark-{code}.png")
+    w.set_language("en")
     w.colors = LIGHT
     w.setStyleSheet(stylesheet(LIGHT))
     w._clear_results()

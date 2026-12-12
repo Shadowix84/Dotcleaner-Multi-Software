@@ -2,13 +2,21 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [Unreleased]
+
+### Apps
+- **Undo the last cleaning** (History window): the app keeps a copy of what it deletes on your computer (up to 200 MB, 7 days, last cleaning only) and puts it back without overwriting anything. The confirmation text says so. Bigger cleanings and the console launcher have no undo.
+- The dark-theme picture is now also made in French (French README).
+
+### Console
+- Removed the optional `Dotcleaner-Preview.sh` (added in 2.7.0): it showed nothing on Knulli, so it was not useful.
+
 ## [2.7.0] — 2026-12-12 — Automatic cleaning, history and preview
 
 ### Apps
 - New option **Clean new drives automatically**: while the app is open, each drive you plug in is cleaned right away.
   It is off at every start and asks for confirmation when you turn it on. Drives already plugged in are left alone,
   and a drive whose Trash holds files is not cleaned (you decide by hand).
-- **Undo the last cleaning** (History window): the app keeps a copy of what it deletes on your computer (up to 200 MB, 7 days, last cleaning only) and puts it back without overwriting anything. The confirmation text says so. Bigger cleanings and the console launcher have no undo.
 - **Remind me to clean after a big copy** (off by default), **drag and drop** of a folder on the window, and a **text report** of the last cleaning (saved from the History window).
 - A dark-theme picture in the README.
 - **History** button: date, drive, number of files and space freed for the last cleanings (by hand or automatic).
