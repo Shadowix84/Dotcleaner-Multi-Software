@@ -217,7 +217,16 @@ def main():
             check("files in the Trash: nothing is deleted",
                   os.path.exists(os.path.join(new_trash, ".Trashes/501/old.gba"))
                   and os.path.exists(os.path.join(new_trash, "roms/gba/._Pokemon Emerald.gba")))
+            lines = w.history_lines()
+            check("history lists the automatic cleaning (once)", sum("[automatic]" in l for l in lines) == 1)
+            check("history lists the cleanings done by hand", any("[" not in l for l in lines))
             w.opt_watch.setChecked(False)
+            # --- files to delete shown by folder ----------------------------------------
+            w.last_scan = core.scan(core.check_target(old_card))
+            w._fill_list()
+            tops = [w.item_list.topLevelItem(i) for i in range(w.item_list.topLevelItemCount())]
+            check("list is grouped by folder", len(tops) >= 2 and all(t.childCount() >= 1 for t in tops))
+            check("grouped list has every item", sum(t.childCount() for t in tops) == len(w.last_scan.items))
         finally:
             core.list_drives = real_list
             QMessageBox.exec = real_exec
