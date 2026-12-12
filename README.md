@@ -19,8 +19,11 @@ No more ghost games. Your games, saves and BIOS are never touched.
 
 <img src="docs/app-en.png" alt="The Dotcleaner app after scanning a card" width="520">
 
-<a href="docs/trailer-en.mp4"><img src="docs/trailer-play-en.jpg" alt="Watch the Dotcleaner trailer (35 s)" width="520"></a><br>
-<sub>▶ Watch the trailer (35 s)</sub>
+
+
+https://github.com/user-attachments/assets/216d299c-6f42-4e3f-85e9-0c5de08f0d7d
+
+
 
 </div>
 
