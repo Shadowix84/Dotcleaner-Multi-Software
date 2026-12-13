@@ -2,7 +2,7 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
-## [Unreleased]
+## [2.8.1] — 2026-12-13 — Device guides and compatibility table
 
 ### Added
 - Step-by-step guides by device in `docs/devices/` (R36S / ArkOS, RG40XXV / Knulli, muOS, Miyoo / Onion, TrimUI), in English and French, linked from the READMEs and the website.
