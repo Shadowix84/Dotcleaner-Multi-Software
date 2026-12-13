@@ -81,12 +81,17 @@ Les trois utilisent les mêmes règles de nettoyage et les mêmes quatre étapes
    **Annuler :** avant de supprimer, l'app garde sur votre ordinateur une copie de ce qu'elle retire (jusqu'à 200 Mo, pendant 7 jours, dernier nettoyage seulement).
    **Historique → Annuler le dernier nettoyage** remet tout en place sans rien écraser. Les nettoyages plus gros et le launcher console n'ont pas d'annulation.
 
+   **Clavier :** `Ctrl/Cmd+Entrée` analyse, `Ctrl/Cmd+Maj+Entrée` nettoie, `Ctrl/Cmd+Maj+H` ouvre l'Historique, `F5` actualise les disques.
+   **Mac, facultatif :** le dossier `Finder action` du .dmg ajoute *Clean with Dotcleaner* au menu clic droit (Actions rapides) d'une carte ou d'un dossier.
+
 > [!NOTE]
 > **Premier lancement.** L'application est gratuite et n'est pas signée avec un certificat Apple /
 > Microsoft payant : votre ordinateur vous prévient une fois.
 > - **macOS :** **Réglages Système → Confidentialité et sécurité**, faites défiler, cliquez sur **Ouvrir quand même**.
 >   Autorisez ensuite l'accès aux *volumes amovibles* quand c'est demandé.
 > - **Windows :** sur l'écran bleu *Windows a protégé votre ordinateur*, cliquez sur **Informations complémentaires → Exécuter quand même**.
+>
+> [Pourquoi cet avertissement, et comment vérifier le fichier](https://shadowix84.github.io/Dotcleaner-Multi-Software/faq/security-warning-fr.html)
 
 Choisissez votre langue dans le menu en haut à droite :
 

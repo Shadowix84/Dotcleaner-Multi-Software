@@ -4,6 +4,16 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 
 ## [Unreleased]
 
+### Added
+- Keyboard shortcuts in the app: `Ctrl/Cmd+Enter` scan, `Ctrl/Cmd+Shift+Enter` clean, `Ctrl/Cmd+Shift+H` History, `F5` refresh drives.
+- The History shows the total of everything cleaned so far.
+- "What's new" window, shown once after an update (5 languages).
+- Mac: a Finder right-click action "Clean with Dotcleaner" (folder `Finder action` in the .dmg); the build checks it on macOS.
+- Question page "Why does my computer warn me when I open Dotcleaner?" (EN/FR) and a link to it in the READMEs.
+
+### Changed
+- Accessibility: every control of the app has a name for screen readers, the keyboard focus is visible, text and button colours reach the 4.5:1 contrast (light and dark), tested. Website: contrast fixed, `main` landmark added.
+
 ### Removed
 - The unpublished Homebrew / Scoop files (`packaging/`).
 

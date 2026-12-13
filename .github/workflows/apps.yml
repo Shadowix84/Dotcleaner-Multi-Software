@@ -110,6 +110,8 @@ jobs:
           mkdir dmg
           cp -R dist/Dotcleaner.app dmg/
           ln -s /Applications dmg/Applications
+          mkdir "dmg/Finder action"
+          cp macos/Install-Finder-Action.command macos/README.txt dotcleaner.sh "dmg/Finder action/"
           hdiutil create -volname "Dotcleaner $VERSION" -srcfolder dmg -ov -format UDZO Dotcleaner-macOS.dmg
           echo "DMG=Dotcleaner-macOS.dmg" >> "$GITHUB_ENV"
       - name: Test the .dmg (mount it, run the app from it, unmount)
@@ -117,6 +119,18 @@ jobs:
           hdiutil attach -nobrowse -mountpoint /tmp/dcdmg "$DMG"
           /tmp/dcdmg/Dotcleaner.app/Contents/MacOS/Dotcleaner --selftest
           test -L /tmp/dcdmg/Applications
+          # Finder action: install it into a temporary home, check the files, run its script on a demo folder
+          FH=$(mktemp -d)
+          HOME="$FH" sh "/tmp/dcdmg/Finder action/Install-Finder-Action.command"
+          WF="$FH/Library/Services/Clean with Dotcleaner.workflow/Contents"
+          plutil -lint "$WF/Info.plist" "$WF/document.wflow"
+          plutil -extract actions.0.action.ActionParameters.COMMAND_STRING raw -o - "$WF/document.wflow" | sed '/osascript/d' > "$FH/cmd.sh"
+          mkdir -p "$FH/card/GAMES"
+          touch "$FH/card/GAMES/game.gba" "$FH/card/GAMES/._game.gba" "$FH/card/.DS_Store"
+          HOME="$FH" sh "$FH/cmd.sh" "$FH/card" || true
+          test -f "$FH/card/GAMES/game.gba"
+          test ! -e "$FH/card/GAMES/._game.gba"
+          test ! -e "$FH/card/.DS_Store"
           hdiutil detach /tmp/dcdmg
           ls -lh "$DMG"
       - name: Screenshots (native macOS look)

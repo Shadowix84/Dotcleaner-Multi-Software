@@ -15,7 +15,7 @@
 <style>
   :root {
     --bg: #f5f7fc; --bg2: #ffffff; --card: #ffffff; --text: #14213d; --muted: #5b6b86; --line: #e2e8f2;
-    --accent: #2f6fde; --accent-2: #1d4fb8; --soft: #eaf1ff; --ok: #1b7f3a; --bad: #c0392b;
+    --accent: #2a62c4; --link: #2a62c4; --accent-2: #1d4fb8; --soft: #eaf1ff; --ok: #1b7f3a; --bad: #c0392b;
     --screen: #0f1626; --screen-text: #d7e2f5; --radius: 16px;
     --shadow: 0 24px 60px rgba(15, 35, 90, .18);
     font-family: system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Noto Sans", "Noto Sans Devanagari",
@@ -23,13 +23,13 @@
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0b1220; --bg2: #0f1829; --card: #131d31; --text: #e8eefc; --muted: #9aa8c4; --line: #23314c;
-            --soft: #1a2846; --ok: #5bd27a; --bad: #ff8a80; --shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+            --soft: #1a2846; --link: #6ea2ff; --ok: #5bd27a; --bad: #ff8a80; --shadow: 0 24px 60px rgba(0, 0, 0, .45); }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-  a { color: var(--accent); }
+  a { color: var(--link); }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
@@ -54,7 +54,7 @@
   .hero-bg { background: radial-gradient(900px 420px at 85% 10%, rgba(63, 134, 245, .18), transparent 70%),
                          radial-gradient(700px 380px at 0% 90%, rgba(255, 201, 40, .10), transparent 70%); }
   .hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 48px; align-items: center; padding: 56px 0 64px; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--accent);
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--link);
           background: var(--soft); border-radius: 999px; padding: 5px 13px; margin-bottom: 18px; font-weight: 600; }
   .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
   .hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.025em; }
@@ -90,7 +90,7 @@
                    background: #0b1220; display: block; margin: 0 auto; }
   .trailer p.lead { margin-left: auto; margin-right: auto; }
   section.alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
+  .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: var(--link); margin: 0 0 8px; }
   section h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.2; }
   section p.lead { color: var(--muted); margin: 0 0 32px; max-width: 760px; font-size: 1.05rem; }
   .grid { display: grid; gap: 16px; }
@@ -114,13 +114,13 @@
   .screen li.sel { background: rgba(90, 146, 245, .22); }
   .screen li.ghost { color: #7b879c; text-decoration: line-through; text-decoration-color: rgba(255, 120, 110, .6); }
   .screen li .tag { font-size: .74rem; text-decoration: none; color: #ff8f86; white-space: nowrap; align-self: center; }
-  .arrow { font-size: 2rem; color: var(--accent); text-align: center; }
+  .arrow { font-size: 2rem; color: var(--link); text-align: center; }
   .arrow small { display: block; font-size: .8rem; font-weight: 700; }
 
   /* consoles */
   .fw { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
   .fw span { padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: .92rem; }
-  .fw span.main { background: var(--soft); border-color: transparent; color: var(--accent); }
+  .fw span.main { background: var(--soft); border-color: transparent; color: var(--link); }
   .steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 22px; display: grid; gap: 14px; }
   .steps li { counter-increment: s; display: flex; gap: 14px; align-items: flex-start; }
   .steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid;
@@ -156,7 +156,7 @@
   .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; }
   .faq summary { cursor: pointer; padding: 16px 0; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; }
+  .faq summary::after { content: "+"; color: var(--link); font-size: 1.3rem; line-height: 1; }
   .faq details[open] summary::after { content: "–"; }
   .faq details p { margin: 0 0 16px; color: var(--muted); }
 
@@ -209,6 +209,7 @@
     </select>
   </div>
 </header>
+<main>
 
 <div class="hero-bg">
   <div class="wrap hero">
@@ -429,6 +430,7 @@ Get-FileHash .\Dotcleaner-Windows.exe -Algorithm SHA256     # Windows (PowerShel
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
