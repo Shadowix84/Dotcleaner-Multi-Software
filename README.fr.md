@@ -118,7 +118,7 @@ Nettoyez la carte **sans ordinateur**, depuis le menu de la console — pas beso
 3. Sur la console, ouvrez **Ports → Dotcleaner** — **Tools** sur Knulli et MinUI, **Apps** sur Onion,
    spruceOS et TrimUI, **Applications** sur muOS. Sur Knulli / Batocera, mettez d'abord à jour les listes de jeux pour qu'il apparaisse.
 
-**Guides pas à pas par appareil :** [R36S / ArkOS](docs/devices/r36s-arkos.fr.md) · [RG40XXV / Knulli](docs/devices/rg40xxv-knulli.fr.md) · [muOS](docs/devices/rg35xx-muos.fr.md) · [Miyoo / Onion](docs/devices/miyoo-onion.fr.md) · [TrimUI](docs/devices/trimui.fr.md).
+**Guides pas à pas par appareil :** [R36S / ArkOS](docs/devices/r36s-arkos.fr.md) · [RG40XXV / Knulli](docs/devices/rg40xxv-knulli.fr.md) · [muOS](docs/devices/rg35xx-muos.fr.md) · [Miyoo / Onion](docs/devices/miyoo-onion.fr.md) · [TrimUI](docs/devices/trimui.fr.md) · [**tableau de compatibilité complet**](docs/devices/README.fr.md).
 
 Le lanceur trouve tout seul la carte des ROM — ou les deux cartes, ou chaque partition de jeux — et les nettoie sans rien demander.
 

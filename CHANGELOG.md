@@ -6,6 +6,7 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 
 ### Added
 - Step-by-step guides by device in `docs/devices/` (R36S / ArkOS, RG40XXV / Knulli, muOS, Miyoo / Onion, TrimUI), in English and French, linked from the READMEs and the website.
+- Compatibility table by firmware, with how each was tested, in `docs/devices/` (EN + FR), linked from the READMEs and the website.
 
 ### Changed
 - Website: the page no longer scrolls sideways on phones (header and console picture), unused CSS removed.
