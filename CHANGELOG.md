@@ -2,6 +2,11 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
+## [Unreleased]
+
+### Removed
+- The unpublished Homebrew / Scoop files (`packaging/`).
+
 ## [2.8.1] — 2026-12-13 — Device guides and compatibility table
 
 ### Added
@@ -10,7 +15,7 @@ All notable changes to Dotcleaner. Downloads: [latest release](https://github.co
 
 ### Changed
 - Website: the page no longer scrolls sideways on phones (header and console picture), unused CSS removed.
-- Homebrew / Scoop files (not published yet) updated to 2.8.0; small code clean-ups.
+- Small code clean-ups.
 
 ## [2.8.0] — 2026-12-12 — Undo the last cleaning
 
