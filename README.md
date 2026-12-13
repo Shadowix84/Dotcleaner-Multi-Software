@@ -118,7 +118,7 @@ Clean the card **without a computer**, from the console's menu — no keyboard n
 3. On the console, open **Ports → Dotcleaner** — **Tools** on Knulli and MinUI, **Apps** on Onion,
    spruceOS and TrimUI, **Applications** on muOS. On Knulli / Batocera, update the game lists first so it appears.
 
-**Step-by-step guides by device:** [R36S / ArkOS](docs/devices/r36s-arkos.md) · [RG40XXV / Knulli](docs/devices/rg40xxv-knulli.md) · [muOS](docs/devices/rg35xx-muos.md) · [Miyoo / Onion](docs/devices/miyoo-onion.md) · [TrimUI](docs/devices/trimui.md).
+**Step-by-step guides by device:** [R36S / ArkOS](docs/devices/r36s-arkos.md) · [RG40XXV / Knulli](docs/devices/rg40xxv-knulli.md) · [muOS](docs/devices/rg35xx-muos.md) · [Miyoo / Onion](docs/devices/miyoo-onion.md) · [TrimUI](docs/devices/trimui.md) · [**full compatibility table**](docs/devices/README.md).
 
 The launcher finds the ROM card by itself — or both cards, or every games partition — and cleans them without asking.
 
