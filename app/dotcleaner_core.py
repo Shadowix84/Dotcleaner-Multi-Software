@@ -29,7 +29,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 
-VERSION = "2.8.0"
+VERSION = "2.8.1"
 
 JUNK_FILES = (".DS_Store", ".apdisk")          # plus every name starting with "._"
 SYSTEM_DIRS = (".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems",
