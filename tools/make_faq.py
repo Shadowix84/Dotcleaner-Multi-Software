@@ -112,14 +112,37 @@ PAGES = [
             ],
         },
     },
+    {
+        "slug": "security-warning",
+        "en": {
+            "q": "Why does my computer warn me when I open Dotcleaner for the first time?",
+            "d": "Dotcleaner is free and not signed with a paid certificate, so macOS and Windows ask once before opening it. Here is how to open it, and how to check the file.",
+            "a": [
+                "macOS and Windows warn about any program that is not signed with a paid developer certificate (about 99 USD a year for Apple). Dotcleaner is free and open source, so it is not signed that way. The warning appears once, at the first launch.",
+                "<b>On a Mac:</b> try to open Dotcleaner, then go to <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. On older versions of macOS you can also right-click the app and choose <b>Open</b>.",
+                "<b>On Windows:</b> when you see <i>Windows protected your PC</i>, click <b>More info</b>, then <b>Run anyway</b>.",
+                "<b>To be sure the file is the real one:</b> download it only from the official <a href=\"https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest\">releases page</a>, and compare its checksum with <code>SHA256SUMS.txt</code> from the same page (on a Mac: <code>shasum -a 256 Dotcleaner-macOS.dmg</code>; on Windows: <code>Get-FileHash Dotcleaner-Windows.exe</code>). The whole source code is public and every release is built automatically on GitHub.",
+            ],
+        },
+        "fr": {
+            "q": "Pourquoi mon ordinateur m'avertit-il quand j'ouvre Dotcleaner pour la première fois ?",
+            "d": "Dotcleaner est gratuit et n'est pas signé avec un certificat payant : macOS et Windows demandent une fois avant de l'ouvrir. Voici comment l'ouvrir et comment vérifier le fichier.",
+            "a": [
+                "macOS et Windows avertissent pour tout programme qui n'est pas signé avec un certificat de développeur payant (environ 99 dollars par an chez Apple). Dotcleaner est gratuit et open source, il n'est donc pas signé ainsi. L'avertissement n'apparaît qu'une fois, au premier lancement.",
+                "<b>Sur Mac :</b> essayez d'ouvrir Dotcleaner, puis allez dans <b>Réglages Système → Confidentialité et sécurité</b>, descendez et cliquez sur <b>Ouvrir quand même</b>. Sur les anciennes versions de macOS, vous pouvez aussi faire un clic droit sur l'app et choisir <b>Ouvrir</b>.",
+                "<b>Sur Windows :</b> quand vous voyez <i>Windows a protégé votre ordinateur</i>, cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.",
+                "<b>Pour être sûr que le fichier est le bon :</b> téléchargez-le uniquement depuis la <a href=\"https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest\">page officielle des versions</a>, et comparez son empreinte avec <code>SHA256SUMS.txt</code> de la même page (sur Mac : <code>shasum -a 256 Dotcleaner-macOS.dmg</code> ; sur Windows : <code>Get-FileHash Dotcleaner-Windows.exe</code>). Tout le code source est public et chaque version est construite automatiquement sur GitHub.",
+            ],
+        },
+    },
 ]
 
 CSS = """body{font:17px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;color:#1b2430;background:#fff}
-main{max-width:720px;margin:0 auto;padding:28px 20px 60px}header a{color:#2f6fde;text-decoration:none;font-weight:600}
+main{max-width:720px;margin:0 auto;padding:28px 20px 60px}header a{color:#2a62c4;text-decoration:none;font-weight:600}
 nav{display:flex;justify-content:space-between;margin-bottom:28px}h1{font-size:1.9rem;line-height:1.25}
 code{background:#eef2f8;padding:1px 6px;border-radius:5px}.cta{margin:34px 0;padding:22px;border-radius:16px;background:#eef4ff}
-.cta h2{margin:0 0 6px;font-size:1.2rem}.btn{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:12px;background:#2f6fde;color:#fff;text-decoration:none;font-weight:600}
-ul{padding-left:20px}a{color:#2f6fde}@media(prefers-color-scheme:dark){body{background:#0f141b;color:#e6edf3}code{background:#1e2733}.cta{background:#17233a}}"""
+.cta h2{margin:0 0 6px;font-size:1.2rem}.btn{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:12px;background:#2a62c4;color:#fff;text-decoration:none;font-weight:600}
+ul{padding-left:20px}a{color:#2a62c4}@media(prefers-color-scheme:dark){body{background:#0f141b;color:#e6edf3}a,header a{color:#6ea2ff}.btn{color:#fff}code{background:#1e2733}.cta{background:#17233a}}"""
 
 
 def fname(slug, lang):

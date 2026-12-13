@@ -20,7 +20,7 @@ import threading
 import time
 
 from PySide6.QtCore import QObject, QSettings, QLocale, QStandardPaths, QTimer, QUrl, Qt, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPixmap
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QPalette, QPixmap, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame,
                                QHBoxLayout, QLabel, QMessageBox, QProgressBar,
                                QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon,
@@ -28,17 +28,17 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dotcleaner_core as core                                          # noqa: E402
-from i18n import LANGUAGES, T, UNITS, items as items_text, tr          # noqa: E402
+from i18n import LANGUAGES, NEWS, T, UNITS, items as items_text, tr          # noqa: E402
 
 REPO_URL = "https://github.com/Shadowix84/Dotcleaner-Multi-Software"
 SITE_URL = "https://shadowix84.github.io/Dotcleaner-Multi-Software/"
 CATEGORIES = ("appledouble", "ds_store", "system", "windows")
 
-LIGHT = dict(bg="#f2f5fb", card="#ffffff", line="#e1e7f1", text="#15203a", muted="#66748f",
-             accent="#2f6fde", accent2="#1f55b8", soft="#e9f0ff", ok="#1b7f3a", okbg="#e5f5ea",
+LIGHT = dict(bg="#f2f5fb", card="#ffffff", line="#e1e7f1", text="#15203a", muted="#5a6882",
+             accent="#2a67d1", accent2="#1f55b8", btn1="#2a67d1", btn2="#1f55b8", soft="#e9f0ff", ok="#17702f", okbg="#e5f5ea",
              warn="#8a5200", warnbg="#fff3d6", err="#b3261e", errbg="#fdeceb", tile="#f6f8fd")
 DARK = dict(bg="#0d1320", card="#151e30", line="#26334d", text="#e8eefc", muted="#97a6c4",
-            accent="#5a92f5", accent2="#3f74d6", soft="#1c2a46", ok="#62d483", okbg="#12301f",
+            accent="#5a92f5", accent2="#3f74d6", btn1="#3d6fd0", btn2="#2f5fb8", soft="#1c2a46", ok="#62d483", okbg="#12301f",
             warn="#ffc75e", warnbg="#3a2e12", err="#ff8a80", errbg="#3d1a1a", tile="#1a2438")
 
 
@@ -61,7 +61,7 @@ def stylesheet(c):
         border: 1px solid rgba(255,255,255,0.40); border-radius: 8px; padding: 5px 10px; min-width: 120px; }}
     QFrame#hero QComboBox QAbstractItemView {{ background: {c['card']}; color: {c['text']}; }}
     QFrame#card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 14px; }}
-    QLabel#badge {{ background: {c['accent']}; color: white; border-radius: 13px; font-weight: bold; }}
+    QLabel#badge {{ background: {c['btn1']}; color: white; border-radius: 13px; font-weight: bold; }}
     QLabel#stepTitle {{ font-weight: bold; }}
     QLabel#muted {{ color: {c['muted']}; }}
     QComboBox {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['line']};
@@ -72,11 +72,14 @@ def stylesheet(c):
     QPushButton {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['line']};
         border-radius: 9px; padding: 7px 14px; }}
     QPushButton:hover {{ background: {c['soft']}; }}
+    QPushButton:focus, QComboBox:focus {{ border: 2px solid {c['accent']}; }}
+    QCheckBox:focus {{ background: {c['soft']}; border-radius: 6px; }}
+    QTreeWidget:focus {{ border: 2px solid {c['accent']}; }}
     QPushButton:disabled {{ color: {c['muted']}; }}
     QPushButton#scan {{ border: 1.5px solid {c['accent']}; color: {c['accent']}; font-weight: bold; padding: 9px; }}
-    QPushButton#clean {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c['accent']}, stop:1 {c['accent2']});
+    QPushButton#clean {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c['btn1']}, stop:1 {c['btn2']});
         color: white; border: 0; font-weight: bold; padding: 12px; border-radius: 10px; }}
-    QPushButton#clean:hover {{ background: {c['accent2']}; }}
+    QPushButton#clean:hover {{ background: {c['btn2']}; }}
     QPushButton#clean:disabled {{ background: {c['line']}; color: {c['muted']}; }}
     QPushButton#link {{ border: 0; background: transparent; color: {c['accent']}; text-align: left; padding: 2px 0; }}
     QFrame#tile {{ background: {c['tile']}; border: 1px solid {c['line']}; border-radius: 10px; }}
@@ -213,12 +216,24 @@ class MainWindow(QWidget):
         self.colors = DARK if (app is not None and want_dark(app)) else LIGHT
         self.setStyleSheet(stylesheet(self.colors))
         self._build()
+        self._shortcuts()
         self.refresh_drives()
         self.retranslate()
         self.watch_timer = QTimer(self)
         self.watch_timer.setInterval(3000)
         self.watch_timer.timeout.connect(self._poll_drives)
         self.watch_timer.start()
+
+    def _shortcuts(self):
+        """Keyboard shortcuts (Ctrl is Cmd on a Mac): each one presses the button, so it follows its enabled state."""
+        def press(button):
+            return lambda: button.click() if button.isEnabled() and button.isVisible() else None
+        for keys, button in (("Ctrl+Return", self.scan_btn), ("Ctrl+Enter", self.scan_btn),
+                             ("Ctrl+Shift+Return", self.clean_btn), ("Ctrl+Shift+Enter", self.clean_btn),
+                             ("Ctrl+Shift+H", self.history_btn), ("F5", self.refresh_btn)):
+            QShortcut(QKeySequence(keys), self, activated=press(button))
+        self.shortcut_hints = {self.scan_btn: "Ctrl+Return", self.clean_btn: "Ctrl+Shift+Return",
+                               self.history_btn: "Ctrl+Shift+H", self.refresh_btn: "F5"}
 
     # ------------------------------------------------------------ layout --
     def _card(self, parent_layout, number):
@@ -468,6 +483,13 @@ class MainWindow(QWidget):
         self.history_btn.setText(self.t("history_btn"))
         self.quit_btn.setText(self.t("quit"))
         self.about.setText(self.t("about", version=core.VERSION))
+        for button, keys in self.shortcut_hints.items():
+            button.setToolTip(QKeySequence(keys).toString(QKeySequence.NativeText))
+        self.drive_combo.setAccessibleName(self.t("step_drive"))
+        self.lang_combo.setAccessibleName(self.t("language"))
+        self.item_list.setAccessibleName(self.t("found_title"))
+        self.progress.setAccessibleName(self.t("step_clean"))
+        self.status.setAccessibleName("Dotcleaner")
         self._update_drive_info()
         self._render_scan()
         self._update_list_button()
@@ -577,6 +599,9 @@ class MainWindow(QWidget):
         except (OSError, ValueError):
             rows = []
         lines = []
+        if rows:
+            lines += [self.t("history_total", n=len(rows), items=items_text(self.lang, sum(int(r.get("items", 0)) for r in rows)),
+                             size=self.size_text(sum(int(r.get("size", 0)) for r in rows))), ""]
         for r in reversed(rows[-limit:]):
             when = time.strftime("%Y-%m-%d %H:%M", time.localtime(r.get("t", 0)))
             auto = "  [" + self.t("history_auto") + "]" if r.get("auto") else ""
@@ -612,6 +637,18 @@ class MainWindow(QWidget):
             self.export_report()
         elif box.clickedButton() is undo:
             self.undo_last()
+
+    def maybe_show_news(self, modal=True):
+        """After an update (not on the very first start), show what is new once. Returns the text shown, or None."""
+        seen = self.settings.value("seen_version", "")
+        self.settings.setValue("seen_version", core.VERSION)
+        entry = NEWS.get(core.VERSION)
+        if not seen or seen == core.VERSION or not entry:
+            return None
+        text = "\n\n".join("•  " + line for line in entry.get(self.lang) or entry["en"])
+        if modal:
+            QMessageBox.information(self, self.t("news_title", version=core.VERSION), text)
+        return text
 
     def undo_last(self):
         out = core.restore_backup(self.data_dir())
@@ -1148,6 +1185,7 @@ def main():
     app.setWindowIcon(QIcon(resource("assets", "icon.png")))
     w = MainWindow()
     w.show()
+    QTimer.singleShot(600, w.maybe_show_news)
     return app.exec()
 
 

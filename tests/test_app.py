@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication                # noqa: E402
 
 import dotcleaner_core as core                            # noqa: E402
 import dotcleaner_gui as gui                              # noqa: E402
-from i18n import LANGUAGES, T                             # noqa: E402
+from i18n import LANGUAGES, NEWS, T                             # noqa: E402
 
 PASS = FAIL = 0
 
@@ -227,8 +227,25 @@ def main():
                   and os.path.exists(os.path.join(new_trash, "roms/gba/._Pokemon Emerald.gba")))
             lines = w.history_lines()
             check("history lists the automatic cleaning (once)", sum("[automatic]" in l for l in lines) == 1)
-            check("history lists the cleanings done by hand", any("[" not in l for l in lines))
+            check("history lists the cleanings done by hand", any("[" not in l and "/" not in l[:4] and l[:2] == "20" for l in lines))
+            check("history starts with the total of everything cleaned", lines[0].startswith("Total:") and lines[1] == "")
             w.opt_watch.setChecked(False)
+            # --- keyboard, names for screen readers, what's new ------------------------------
+            from PySide6.QtGui import QShortcut
+            keys = {sc.key().toString() for sc in w.findChildren(QShortcut)}
+            check("keyboard shortcuts exist (scan, clean, history, refresh)",
+                  {"Ctrl+Return", "Ctrl+Shift+Return", "Ctrl+Shift+H", "F5"} <= keys)
+            check("buttons show their shortcut in the tooltip", w.scan_btn.toolTip() != "" and w.history_btn.toolTip() != "")
+            check("main controls have an accessible name",
+                  all(x.accessibleName() for x in (w.drive_combo, w.lang_combo, w.item_list, w.progress)))
+            w.settings.setValue("seen_version", "")
+            check("what's new: nothing on the very first start", w.maybe_show_news(modal=False) is None
+                  and w.settings.value("seen_version") == gui.core.VERSION)
+            w.settings.setValue("seen_version", "0.0.1")
+            gui.NEWS[gui.core.VERSION] = {"en": ["test line"]}
+            check("what's new: shown once after an update", w.maybe_show_news(modal=False) == "•  test line"
+                  and w.maybe_show_news(modal=False) is None)
+            gui.NEWS.pop(gui.core.VERSION, None)
             # --- files to delete shown by folder ----------------------------------------
             w.last_scan = core.scan(core.check_target(old_card))
             w._fill_list()
@@ -298,6 +315,27 @@ def main():
             QMessageBox.exec = real_exec
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+    # --- colours: readable text (WCAG AA, 4.5:1) in the light and the dark theme ----------
+    def lum(h):
+        h = h.lstrip("#")
+        r, g, b = [int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]
+        f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+    def ratio(a, b):
+        hi, lo = sorted((lum(a), lum(b)), reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
+
+    for name, c in (("light", gui.LIGHT), ("dark", gui.DARK)):
+        pairs = [("text", "bg"), ("text", "card"), ("muted", "card"), ("muted", "bg"), ("accent", "card"),
+                 ("ok", "okbg"), ("err", "errbg"), ("warn", "warnbg"), ("muted", "soft")]
+        worst = min((ratio(c[a], c[b]), a, b) for a, b in pairs)
+        check(f"contrast {name}: every text colour is readable (worst {worst[1]}/{worst[2]} {worst[0]:.2f})", worst[0] >= 4.5)
+        check(f"contrast {name}: white on the buttons and badges",
+              min(ratio("#ffffff", c["btn1"]), ratio("#ffffff", c["btn2"])) >= 4.5)
+    check("what's new exists in the 5 languages for every version",
+          all(set(v) == set(LANGUAGES) and all(v.values()) for v in NEWS.values()))
 
     print(f"\n{PASS} passed, {FAIL} failed")
     return 1 if FAIL else 0

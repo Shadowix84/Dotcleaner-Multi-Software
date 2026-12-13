@@ -81,12 +81,17 @@ All three use the same cleaning rules and the same four steps:
    **Undo:** before deleting, the app keeps a copy of what it removes on your computer (up to 200 MB, for 7 days, last cleaning only).
    **History → Undo the last cleaning** puts everything back without overwriting anything. Bigger cleanings and the console launcher have no undo.
 
+   **Keyboard:** `Ctrl/Cmd+Enter` scans, `Ctrl/Cmd+Shift+Enter` cleans, `Ctrl/Cmd+Shift+H` opens the History, `F5` refreshes the drives.
+   **Mac, optional:** the `Finder action` folder of the .dmg adds *Clean with Dotcleaner* to the right-click menu (Quick Actions) of a card or folder.
+
 > [!NOTE]
 > **First launch.** The app is free and not signed with a paid Apple / Microsoft certificate, so your
 > computer warns you once:
 > - **macOS:** **System Settings → Privacy & Security**, scroll down, click **Open Anyway**.
 >   Then allow access to *removable volumes* when asked.
 > - **Windows:** on the blue *Windows protected your PC* screen, click **More info → Run anyway**.
+>
+> [Why this warning, and how to check the file](https://shadowix84.github.io/Dotcleaner-Multi-Software/faq/security-warning.html)
 
 Choose your language in the top-right menu:
 
