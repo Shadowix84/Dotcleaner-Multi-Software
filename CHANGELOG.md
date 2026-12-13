@@ -2,7 +2,7 @@
 
 All notable changes to Dotcleaner. Downloads: [latest release](https://github.com/Shadowix84/Dotcleaner-Multi-Software/releases/latest).
 
-## [Unreleased]
+## [2.9.0] — 2026-12-13 — Shortcuts, what's new, accessibility, Finder action
 
 ### Added
 - Keyboard shortcuts in the app: `Ctrl/Cmd+Enter` scan, `Ctrl/Cmd+Shift+Enter` clean, `Ctrl/Cmd+Shift+H` History, `F5` refresh drives.
